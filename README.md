@@ -7,6 +7,8 @@ Interaktive Geschichtskarte (Web-App) zu den Kriegen der Griechen von 500 bis 40
 - **Zwischen den Kriegen** (478–435 v. Chr., Attischer Seebund und Aufstieg Athens)
 - **Peloponnesischer Krieg** (431–404 v. Chr.)
 
+**Online:** https://schwarz-04.github.io/historien/
+
 **Starten:** `index.html` öffnen oder über GitHub Pages ausliefern. Es wird kein Server und kein Build-Schritt gebraucht.
 
 ## Was die App kann
