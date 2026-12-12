@@ -1,0 +1,15 @@
+// Lehren zu den Ereignissen: [Art, Regel, Erklärung].
+// Art: z = kluger Zug, f = vermeidbarer Fehler, r = allgemeine Lehre, m = Machiavellis Lehre.
+window.LEHREN = {
+ "herakles": ["z", "Die Aufgabe neu denken", "Herakles mistet die riesigen Ställe des Augias nicht mit der Schaufel aus, sondern leitet zwei Flüsse hindurch. Statt härter zu arbeiten, lohnt es sich manchmal, einen ganz anderen Weg zu suchen."],
+ "minotaurus": ["z", "Den Rückweg sichern", "Mit Ariadnes Faden findet Theseus aus dem Labyrinth zurück. Wer sich auf etwas Unbekanntes einlässt, sollte vorher überlegen, wie er wieder herauskommt. (Dass er dann vergisst, das weiße Segel zu setzen, zeigt: Auch nach dem Erfolg zählen die kleinen Abmachungen.)"],
+ "zankapfel": ["f", "Wer sich bestechen lässt, zahlt später", "Paris entscheidet nicht nach Gerechtigkeit, sondern nach dem besten Versprechen – und löst damit den Trojanischen Krieg aus. Bestechliche Entscheidungen haben oft Folgen, die viel größer sind als der Gewinn."],
+ "zorn": ["f", "Streit unter Verbündeten hilft nur dem Gegner", "Agamemnon kränkt Achilleus, der sich daraufhin zurückzieht. Ohne ihn verlieren die Griechen Schlacht um Schlacht. Wer im eigenen Team aus Stolz streitet, schwächt alle."],
+ "achilles": ["r", "Jede Stärke hat eine Schwachstelle", "Selbst der unverwundbare Achilleus hat seine Ferse. Wer sich für unangreifbar hält, wird leichtsinnig. Es lohnt sich, die eigenen Schwachstellen zu kennen und zu schützen."],
+ "pferd": ["z", "Die List schlägt die Mauer", "Zehn Jahre lang scheitern alle Angriffe auf Trojas Mauern. Das hölzerne Pferd bringt den Erfolg, weil es den Gegner selbst die Tore öffnen lässt. Und die Troer zeigen den Fehler dazu: Sie überhören die Warnungen von Laokoon und Kassandra, weil der Sieg zu schön aussieht."],
+ "polyphem": ["z", "Erst denken, dann handeln", "Odysseus könnte den schlafenden Polyphem töten. Doch er erkennt: Dann könnte niemand den riesigen Stein vor der Höhle wegrollen. Stattdessen blendet er ihn und nennt sich „Niemand“. Gute Pläne berücksichtigen, was nach der Tat passiert."],
+ "aiolos": ["f", "Wichtiges mit dem Team teilen", "Odysseus sagt seinen Männern nicht, was im Sack ist. Sie vermuten Gold und öffnen ihn – die Stürme treiben sie zurück. Wer Wichtiges verschweigt, erzeugt Misstrauen und Fehler."],
+ "unterwelt": ["z", "Sich selbst binden", "Odysseus lässt sich an den Mast fesseln, um die Sirenen zu hören, ohne ihnen zu folgen. Wer weiß, dass er einer Versuchung nicht widerstehen kann, trifft vorher Vorkehrungen – etwa das Handy beim Lernen in einen anderen Raum legen."],
+ "freier": ["z", "Zeit gewinnen", "Penelope webt tagsüber und trennt nachts wieder auf. So schiebt sie eine Entscheidung auf, bis sich die Lage ändert. Manchmal ist es klug, Zeit zu gewinnen statt vorschnell nachzugeben."],
+ "seevoelker": ["r", "Vernetzte Systeme fallen gemeinsam", "Die Reiche der Bronzezeit hingen durch Handel voneinander ab. Als Dürren, Kriege und Wanderungen zusammenkamen, brachen sie fast gleichzeitig zusammen. Je enger alles verbunden ist, desto wichtiger sind Reserven und Alternativen."]
+};

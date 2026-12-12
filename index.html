@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Historien – Geschichte auf der Karte</title>
-<meta name="description" content="Interaktive Geschichtskarten: Altes Testament, griechische Sagen, Griechen und Perser, Alexander der Große, Römisches Reich, Neues Testament, Mittelalter, Kreuzzüge, Entdecker der Welt, Französische Revolution.">
+<meta name="description" content="Interaktive Geschichtskarten: Altes Testament, griechische Sagen, Griechen und Perser, Alexander der Große, Römisches Reich, Neues Testament, Mittelalter, Kreuzzüge, Entdecker der Welt, Machiavelli, Französische Revolution.">
 <meta name="theme-color" content="#f4ecdc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,6 +37,7 @@
   .tlbar span { overflow: visible; }
   .tlbar.out span { position: absolute; left: calc(100% + 6px); color: var(--ink); }
   .tlbar.outl span { position: absolute; right: calc(100% + 6px); color: var(--ink); }
+  .lcount { font-size: 13px; color: #6b5a2e; margin: -2px 0 8px; }
   .tlbreak { position: absolute; bottom: 15px; width: 10px; height: 16px; margin-left: -5px; background: repeating-linear-gradient(110deg, transparent 0 3px, #b9a77f 3px 5px, transparent 5px 8px); }
   .chr { position: absolute; top: 0; bottom: 22px; width: 0; border-left: 2px dashed #b9a77f; }
   .chr span { position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
@@ -93,7 +94,7 @@
     Dein Fortschritt wird nur in diesem Browser gespeichert.
   </footer>
 </div>
-<script src="epochen/epochen.js?v=5"></script>
+<script src="epochen/epochen.js?v=6"></script>
 <script>
 (function () {
   var E = window.EPOCHEN;
@@ -142,6 +143,7 @@
       '<div class="body">' +
       '<div class="head"><div class="icon" style="background:' + ep.color + '22">' + ep.icon + '</div><div><h3>' + esc(ep.title) + '</h3><div class="range">' + esc(ep.range) + '</div></div></div>' +
       '<p>' + esc(ep.text) + '</p>' +
+      (ep.lehren ? '<div class="lcount">💡 ' + ep.lehren + ' Lehren: kluge Züge und vermeidbare Fehler</div>' : '') +
       '<div class="chips">' + ep.phases.map(function (p) { return '<a class="chip" href="karte.html?e=' + ep.id + '#abschnitt=' + p[0] + '">' + esc(p[1]) + '</a>'; }).join('') + '</div>' +
       '<div class="prog"><span>' + seen + (ep.events ? ' / ' + ep.events : '') + ' Ereignisse</span><div class="bar"><div style="width:' + pct + '%"></div></div><span class="stars" title="Quiz-Sterne">★ ' + stars + ' / ' + max + '</span></div>' +
       '<a class="open" href="karte.html?e=' + ep.id + '" style="background:' + ep.color + '">Karte öffnen <span aria-hidden="true">→</span></a>' +

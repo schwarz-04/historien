@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -113,20 +113,20 @@
 <div class="quizbar" id="quizbar" hidden></div>
 
 <noscript><p style="padding:20px">Bitte JavaScript aktivieren, um die Karte zu benutzen.</p></noscript>
-<script src="epochen/epochen.js?v=5"></script>
+<script src="epochen/epochen.js?v=6"></script>
 <script>
   // Lädt die Daten der gewählten Epoche (karte.html?e=rom) und startet dann die Karte.
   (function () {
     var id = new URLSearchParams(location.search).get('e') || 'griechen';
     var ep = (window.EPOCHEN || []).filter(function (x) { return x.id === id; })[0];
     if (!ep) { location.replace('index.html'); return; }
-    var files = ['epochen/' + id + '/map-data.js', 'epochen/' + id + '/regions-data.js', 'epochen/' + id + '/history.js', 'epochen/' + id + '/bilder.js', 'app.js'];
+    var files = ['epochen/' + id + '/map-data.js', 'epochen/' + id + '/regions-data.js', 'epochen/' + id + '/history.js', 'epochen/' + id + '/bilder.js', 'epochen/' + id + '/lehren.js', 'app.js'];
     (function next(i) {
       if (i >= files.length) return;
       var s = document.createElement('script');
       s.src = files[i] + '?v=' + (ep.v || 2);
       s.onload = function () { next(i + 1); };
-      s.onerror = function () { if (/bilder\.js$/.test(files[i])) { next(i + 1); return; } document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Die Daten dieser Epoche konnten nicht geladen werden. <a href="index.html">Zurück zur Auswahl</a></p>'; };
+      s.onerror = function () { if (/(bilder|lehren)\.js$/.test(files[i])) { next(i + 1); return; } document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Die Daten dieser Epoche konnten nicht geladen werden. <a href="index.html">Zurück zur Auswahl</a></p>'; };
       document.body.appendChild(s);
     })(0);
   })();

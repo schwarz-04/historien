@@ -1,0 +1,15 @@
+// Lehren zu den Ereignissen: [Art, Regel, Erklärung].
+// Art: z = kluger Zug, f = vermeidbarer Fehler, r = allgemeine Lehre, m = Machiavellis Lehre.
+window.LEHREN = {
+ "josef1700": ["z", "In guten Zeiten für schlechte vorsorgen", "Josef lässt in den sieben fetten Jahren Getreide speichern und rettet Ägypten in den sieben mageren. Wer Rücklagen bildet, solange es leichtfällt, übersteht Krisen – Staaten, Firmen und auch das eigene Taschengeld."],
+ "kadesch1274": ["f", "Informationen prüfen, die zu gut klingen", "Ramses II. glaubt zwei angeblichen Überläufern, die Hethiter seien weit weg, und marschiert mit verteiltem Heer los – mitten in den Hinterhalt. Wer nur glaubt, was er hören will, läuft in Fallen."],
+ "gideon1100": ["z", "Überraschung gleicht Übermacht aus", "Gideon greift mit nur 300 Mann nachts an. Hörner, Krüge und Fackeln lassen sein Heer riesig erscheinen, das feindliche Lager gerät in Panik. Wer schwächer ist, braucht Überraschung, nicht den direkten Kräftevergleich."],
+ "goliat1015": ["z", "Kämpfe nicht nach den Regeln des Stärkeren", "David legt die schwere Rüstung ab und kämpft auf seine Art: aus der Entfernung mit der Schleuder. Wer unterlegen ist, sollte das Spielfeld wählen, auf dem er selbst stark ist."],
+ "teilung926": ["f", "Berechtigte Klagen nicht mit Härte beantworten", "Rehabeam schlägt den Rat der Erfahrenen aus, die Lasten zu senken, und droht noch mehr Härte an. Zehn Stämme fallen ab. Wer berechtigte Beschwerden mit Drohungen beantwortet, verliert seine Leute."],
+ "karkar853": ["z", "Gemeinsam gegen den Übermächtigen", "Zwölf Könige, die sich sonst bekriegen, stellen sich zusammen gegen Assyrien und halten es für eine Weile auf. Kleine können gegen einen Großen nur bestehen, wenn sie ihre Streitigkeiten zurückstellen."],
+ "samaria722": ["f", "Nicht auf versprochene Hilfe verlassen", "König Hoschea stellt die Tributzahlungen an Assyrien ein, weil er auf Ägypten hofft. Ägypten kommt nicht, Samaria wird zerstört. Ein Versprechen ist noch keine Hilfe."],
+ "sanherib701": ["z", "Vorbereitet in die Belagerung", "König Hiskija lässt einen über 500 Meter langen Tunnel durch den Fels schlagen, der Quellwasser in die Stadt leitet. Wer sich vorbereitet, bevor die Krise da ist, hält länger durch."],
+ "jerusalem587": ["f", "Warnungen ernst nehmen", "Der Prophet Jeremia warnt König Zidkija vor dem Aufstand gegen Babylon. Zidkija setzt auf Ägypten und verliert alles. Wer eine unangenehme Warnung einfach überhört, weil sie nicht ins eigene Bild passt, zahlt oft teuer."],
+ "kyros539": ["z", "Großzügigkeit gewinnt Anhänger", "Kyros lässt die verschleppten Völker heimkehren und ihre Heiligtümer wieder aufbauen. So macht er aus Besiegten Unterstützer. Wer Verlierer fair behandelt, gewinnt mehr als durch Unterdrückung."],
+ "nehemia445": ["z", "Große Aufgaben aufteilen", "Beim Mauerbau übernimmt jede Familie ein Stück, die Hälfte arbeitet, die andere hält Wache. In 52 Tagen steht die Mauer. Wer eine große Aufgabe in Abschnitte teilt und Verantwortung verteilt, schafft scheinbar Unmögliches."]
+};

@@ -1,0 +1,19 @@
+// Lehren zu den Ereignissen: [Art, Regel, Erklärung].
+// Art: z = kluger Zug, f = vermeidbarer Fehler, r = allgemeine Lehre, m = Machiavellis Lehre.
+window.LEHREN = {
+ "republik509": ["z", "Macht verteilen und begrenzen", "Statt eines Königs wählen die Römer zwei Konsuln für je ein Jahr, die sich gegenseitig kontrollieren. So kann keiner zum Tyrannen werden. Macht ist sicherer, wenn sie geteilt und auf Zeit vergeben wird."],
+ "gallier387": ["r", "Aus Niederlagen lernen", "Nach der Plünderung baut Rom eine starke Stadtmauer und reformiert sein Heer. Eine Niederlage ist schlimm – schlimmer ist, nichts daraus zu lernen."],
+ "caudium321": ["f", "Nicht blind in einen Engpass marschieren", "Die Römer folgen falschen Nachrichten und ziehen ohne Aufklärung in eine enge Schlucht. Die Samniten sperren beide Ausgänge. Wer sich nicht informiert, wohin er geht, läuft in Fallen."],
+ "pyrrhus280": ["r", "Siege, die zu viel kosten", "Pyrrhus gewinnt, verliert aber so viele Soldaten, dass er sagt, noch ein solcher Sieg und er sei verloren. Ein „Pyrrhussieg“ ist ein Erfolg, der mehr kostet, als er bringt."],
+ "punisch264": ["z", "Lernen, was man nicht kann", "Rom hat keine Erfahrung auf See. Es baut ein erbeutetes karthagisches Schiff nach und erfindet die Enterbrücke, mit der Soldaten wie an Land kämpfen können. Wer eine Schwäche hat, kann vom Gegner lernen und die eigene Stärke ins Spiel bringen."],
+ "hannibal218": ["z", "Das Unerwartete tun", "Niemand rechnet damit, dass ein Heer mit Elefanten über die Alpen kommt. Genau deshalb steht Rom unvorbereitet da. Überraschung entsteht dort, wo der Gegner sich sicher fühlt."],
+ "cannae216": ["z", "Die Umfassung", "Hannibal lässt seine Mitte nachgeben, die Römer drängen hinein und werden von beiden Seiten eingeschlossen. Die größere Masse wird zur Falle. Die Römer machen den Fehler, nur auf ihre Überzahl zu vertrauen."],
+ "zama202": ["z", "Vom Gegner lernen", "Scipio hat Hannibals Taktik studiert. Er lässt Gassen für die Elefanten frei und gewinnt die numidischen Reiter als Verbündete. Wer den Gegner genau beobachtet, kann ihn mit seinen eigenen Mitteln schlagen."],
+ "kimbern102": ["z", "In der Not reformieren", "Nach schweren Niederlagen schafft Marius ein Berufsheer mit Training und einheitlicher Ausrüstung. Krisen sind oft der Anlass für nötige Veränderungen."],
+ "carrhae53": ["f", "Ohne Aufklärung und Reiterei ins Unbekannte", "Crassus folgt einem falschen Führer in die offene Ebene, lehnt den Rat ab, durch die Berge zu ziehen, und hat kaum Reiter. Die Parther schießen aus der Ferne, Kamele bringen ihnen Pfeile nach. Wer den Gegner und das Gelände nicht kennt, sollte nicht angreifen."],
+ "alesia52": ["z", "An beide Seiten denken", "Caesar baut einen Ring um die Festung und einen zweiten nach außen gegen das Entsatzheer. Wer sich auf eine Aufgabe konzentriert, darf die Gefahr im Rücken nicht vergessen."],
+ "iden44": ["f", "Kein Plan für danach", "Die Verschwörer töten Caesar, haben aber keinen Plan, was danach kommen soll. Es folgen Bürgerkriege und am Ende ein Kaiser. Wer etwas zerstört, sollte wissen, was er an dessen Stelle setzen will."],
+ "varus9": ["f", "Warnungen ignoriert, Vertrauen missbraucht", "Varus vertraut Arminius, obwohl er gewarnt wird, und marschiert in langer Kolonne durch unbekannte Wälder. Wer Warnungen in den Wind schlägt und den Feind nicht erkennt, gerät in den Hinterhalt."],
+ "diokletian293": ["r", "Große Aufgaben teilen", "Das Reich ist zu groß für einen Kaiser. Diokletian teilt die Herrschaft auf vier. Was einer allein nicht schafft, gelingt im Team – solange man sich einig ist."],
+ "adrianopel378": ["f", "Nicht aus Ruhmsucht die Verstärkung abwarten", "Kaiser Valens greift die Goten an, ohne auf seinen Neffen Gratian und dessen Heer zu warten – er will den Ruhm allein. Die Niederlage ist vernichtend. Eitelkeit ist ein schlechter Ratgeber."]
+};

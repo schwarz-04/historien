@@ -38,7 +38,8 @@
   const PHASE_BY_ID = Object.fromEntries(H.PHASES.map(p => [p.id, p]));
   const EV_BY_ID = Object.fromEntries(H.EVENTS.map(e => [e.id, e]));
   document.title = H.TITLE + ' – Historien';
-  $('title').textContent = H.TITLE;
+  $('title').textContent = (H.SHORT_TITLE && matchMedia('(max-width: 640px)').matches) ? H.SHORT_TITLE : H.TITLE;
+  $('title').title = H.TITLE;
   $('subtitle').textContent = H.SUBTITLE || '';
   if (H.ICON) $('logo').textContent = H.ICON;
   const PLACE_BY_ID = Object.fromEntries(H.PLACES.map(p => [p[0], p]));
@@ -58,6 +59,15 @@
   if (prefs.images === undefined) prefs.images = true;
   const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) { /* privat */ } };
   const BILDER = window.BILDER || {};
+  // Lehren: [Art, Regel, Erklärung]; Art z = kluger Zug, f = vermeidbarer Fehler, r = allgemeine Lehre
+  const LEHREN = window.LEHREN || {};
+  const LART = { z: ['🧠', 'Kluger Zug'], f: ['⚠️', 'Vermeidbarer Fehler'], r: ['💡', 'Lehre'], m: ['📜', 'Machiavellis Lehre'] };
+  const lehreOf = ev => { const l = LEHREN[ev.id]; return l && LART[l[0]] ? l : null; };
+  function lehreHTML(ev) {
+    const l = lehreOf(ev);
+    if (!l) return '';
+    return `<div class="lehre ${l[0]}"><div class="lt"><span aria-hidden="true">${LART[l[0]][0]}</span> ${LART[l[0]][1]}</div><b>${esc(l[1])}</b><p>${esc(l[2])}</p></div>`;
+  }
 
   // ---------- Zustand ----------
   const state = {
@@ -512,6 +522,7 @@
       ${sides ? `<div class="sides">${sides}</div>` : ''}
       ${ev.result ? `<div class="result">${esc(ev.result)}</div>` : ''}
       ${ev.folge ? `<div class="folge">${esc(ev.folge)}</div>` : ''}
+      ${lehreHTML(ev)}
       <div class="cardbtns">
         <button class="cbtn" data-act="speak" aria-label="Vorlesen">🔊 Vorlesen</button>
         <span class="sp"></span>
@@ -1017,7 +1028,8 @@
   }
   function speakEvent(ev) {
     if (!ev) return;
-    speak(`${ev.title}. ${ev.date}. ${ev.text} ${ev.result || ''} ${ev.folge ? 'Folge: ' + ev.folge : ''}`);
+    const l = lehreOf(ev);
+    speak(`${ev.title}. ${ev.date}. ${ev.text} ${ev.result || ''} ${ev.folge ? 'Folge: ' + ev.folge : ''} ${l ? LART[l[0]][1] + ': ' + l[1] + '. ' + l[2] : ''}`);
   }
   function stopSpeak() {
     if (!speaking) return;
@@ -1159,8 +1171,10 @@
       </div>
       <div class="merk">${esc(ov.merksatz)}</div>
       <div class="chain">${chain}</div>
+      ${lehrenListHTML(H.EVENTS.filter(e => e.c === id))}
       <div class="qnav" style="margin-top:14px">
         <button class="btn" data-ovgo="${id}">🗺️ Auf der Karte erkunden</button>
+        ${Object.keys(LEHREN).length ? '<button class="btn" data-lehren="1">💡 Alle Lehren der Epoche</button>' : ''}
         <button class="btn primary" data-ovquiz="${id}">❓ Quiz dazu</button>
       </div>`);
     $('modalBody').onclick = e => {
@@ -1169,7 +1183,29 @@
       const g = e.target.closest('[data-ovgo]');
       if (g) { closeModal(); const chip = document.querySelector(`.rchip[data-id="${g.dataset.ovgo}"]`); if (chip) chip.click(); return; }
       const q = e.target.closest('[data-ovquiz]');
-      if (q) { closeModal(); startQuiz(q.dataset.ovquiz); }
+      if (q) { closeModal(); startQuiz(q.dataset.ovquiz); return; }
+      if (e.target.closest('[data-lehren]')) return showLehren();
+      const ge = e.target.closest('[data-goev]');
+      if (ge) { closeModal(); gotoEvent(EV_BY_ID[ge.dataset.goev]); }
+    };
+  }
+  function lehrenListHTML(evs, head = true) {
+    const items = evs.filter(lehreOf).map(ev => {
+      const l = lehreOf(ev);
+      return `<li class="${l[0]}"><button class="lehrelink" data-goev="${ev.id}"><span class="li" aria-hidden="true">${LART[l[0]][0]}</span><span><b>${esc(l[1])}</b><small>${shortYear(ev.t)} · ${esc(ev.title)}</small></span></button></li>`;
+    }).join('');
+    return items ? `<div class="lehrenlist">${head ? '<h4>💡 Lehren</h4>' : ''}<ul>${items}</ul></div>` : '';
+  }
+  function showLehren() {
+    const parts = H.PHASES.map(p => {
+      const html = lehrenListHTML(H.EVENTS.filter(e => e.c === p.id), false);
+      return html ? `<h3 class="lphase"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</h3>${html}` : '';
+    }).join('');
+    openModal('Lehren aus der Geschichte', `<p class="lintro">Kluge Züge, die sich auf andere Lagen übertragen lassen, und Fehler, die vermeidbar gewesen wären. Tippe auf eine Lehre, um das Ereignis auf der Karte zu sehen.</p>
+      <div class="llegend"><span>🧠 Kluger Zug</span><span>⚠️ Vermeidbarer Fehler</span><span>💡 Lehre</span>${Object.values(LEHREN).some(l => l[0] === 'm') ? '<span>📜 Machiavellis Lehre</span>' : ''}</div>${parts}`);
+    $('modalBody').onclick = e => {
+      const ge = e.target.closest('[data-goev]');
+      if (ge) { closeModal(); gotoEvent(EV_BY_ID[ge.dataset.goev]); }
     };
   }
   $('btnOverview').onclick = () => { stopPlay(); showOverview(state.phase.id); };

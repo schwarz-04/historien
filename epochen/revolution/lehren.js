@@ -1,0 +1,18 @@
+// Lehren zu den Ereignissen: [Art, Regel, Erklärung].
+// Art: z = kluger Zug, f = vermeidbarer Fehler, r = allgemeine Lehre, m = Machiavellis Lehre.
+window.LEHREN = {
+ "amerika1778": ["f", "Siege, die man sich nicht leisten kann", "Frankreich gewinnt mit Amerika gegen Großbritannien, ist danach aber fast bankrott. Die Schulden führen zur Krise von 1789. Ein Erfolg kann teuer werden, wenn man die Kosten nicht bedenkt."],
+ "schulden1787": ["r", "Reformen nicht zu spät", "Adel und Kirche wehren sich gegen Steuern. Hätten sie früher einen Teil ihrer Vorrechte abgegeben, hätten sie vielleicht nicht alles verloren. Wer sich jeder Veränderung verweigert, wird oft von ihr überrollt."],
+ "generalstaende1789": ["f", "Unfaire Spielregeln schaffen Wut", "Der Dritte Stand vertritt 97 Prozent der Menschen, soll aber überstimmt werden können. Wer Regeln aufstellt, die eine Seite offensichtlich benachteiligen, provoziert Widerstand."],
+ "ballhaus1789": ["z", "Zusammenhalten, wenn es darauf ankommt", "Die Abgeordneten schwören gemeinsam, nicht auseinanderzugehen. Allein wäre jeder leicht einzuschüchtern gewesen, gemeinsam sind sie stark."],
+ "bastille1789": ["r", "Symbole zählen", "In der Bastille sitzen nur sieben Gefangene. Doch als Zeichen der Willkür des Königs wird ihr Fall zum Wendepunkt. Manchmal ist die Bedeutung eines Ereignisses größer als seine Größe."],
+ "varennes1791": ["f", "Vertrauen ist schnell verspielt", "Der König flieht heimlich, langsam und in einer auffälligen Kutsche. Seine Flucht scheitert – und danach glaubt ihm niemand mehr. Wer heimlich das Gegenteil von dem tut, was er öffentlich verspricht, verliert seine Glaubwürdigkeit."],
+ "krieg1792": ["f", "Krieg als Ausweg aus inneren Problemen", "Viele hoffen, ein Krieg werde die Probleme im Inneren lösen – der König, um gerettet zu werden, die Revolutionäre, um Verräter zu entlarven. Stattdessen radikalisiert der Krieg alles. Äußere Feinde lösen keine inneren Konflikte."],
+ "terror1793": ["f", "Angst als Mittel trifft am Ende einen selbst", "Robespierre lässt immer mehr Menschen hinrichten, bis die Abgeordneten aus Angst um ihr eigenes Leben ihn stürzen. Wer Angst verbreitet, um zu herrschen, macht sich selbst zum Ziel."],
+ "toulon1793": ["z", "Den Schlüsselpunkt erkennen", "Napoleon sieht, dass man nicht die ganze Stadt angreifen muss: Wer die Anhöhen über dem Hafen beherrscht, zwingt die britische Flotte zum Abzug. Oft entscheidet ein einziger Punkt über das Ganze."],
+ "italien1796": ["z", "Schnell sein und Kräfte bündeln", "Napoleon schlägt die getrennten Heere der Piemontesen und Österreicher nacheinander, bevor sie sich vereinen können. Wer schnell ist, kann mehreren Gegnern einzeln begegnen."],
+ "abukir1798": ["f", "Sich nicht auf eine „sichere“ Seite verlassen", "Die französischen Schiffe ankern nahe am Ufer, die Landseite gilt als sicher. Nelsons Schiffe fahren genau dort hinein und greifen von beiden Seiten an. Was man für unmöglich hält, sollte man trotzdem bedenken."],
+ "akkon1799": ["f", "Ohne das nötige Werkzeug", "Napoleons schwere Belagerungskanonen werden auf See von den Briten abgefangen. Ohne sie kann er die Festung nicht nehmen. Wer seinen Nachschub nicht sichert, hat am Ziel nicht, was er braucht."],
+ "marengo1800": ["r", "Reserven entscheiden", "Am Nachmittag scheint die Schlacht verloren. Dann trifft General Desaix mit frischen Truppen ein, und das Blatt wendet sich. Wer nicht alles auf einmal einsetzt, hat noch Möglichkeiten, wenn es schiefgeht."],
+ "codecivil1804": ["r", "Klare Regeln überdauern Herrscher", "Napoleons Reich zerfällt, sein Gesetzbuch aber gilt weiter. Verständliche, gleiche Regeln für alle haben oft länger Bestand als Eroberungen."]
+};

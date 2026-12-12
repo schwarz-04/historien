@@ -17,6 +17,7 @@ Interaktive Geschichtskarten für die Schule: ein Menü mit Epochen, zu jeder Ep
 | 🛡️ Kriege im Mittelalter | 732–1492 | Frühmittelalter · Hochmittelalter · Spätmittelalter · Ende des Mittelalters |
 | ✠ Die Kreuzzüge | 1095–1291 | Erster Kreuzzug · Kreuzfahrerstaaten · Dritter Kreuzzug · Späte Kreuzzüge |
 | 🧭 Entdecker der Welt | 1271–1804 (Weltkarte) | Wege nach Asien · Um Afrika herum · Neue Welten · Eroberer und Weltumsegler · Vermessung der Welt |
+| 🦊 Machiavelli und die Italienischen Kriege | 1469–1532 | Florenz der Medici · Die Franzosen kommen · Im Dienst der Republik · Exil und „Der Fürst“ · Letzte Jahre |
 | 🇫🇷 Die Französische Revolution | 1774–1804 | Vorabend · Die Revolution beginnt · Republik und Terror · Direktorium · Napoleon |
 
 ## Was jede Karte kann
@@ -25,6 +26,7 @@ Interaktive Geschichtskarten für die Schule: ein Menü mit Epochen, zu jeder Ep
 - **Zeitstrahl**: Regler ziehen, Ereignis-Punkte antippen, ⏮ ⏭ springen, Abschnitte zoomen den Zeitstrahl
 - **Ereigniskarten** direkt am Ort: Text, beide Seiten mit Anführern und (geschätzten) Truppenstärken, Ergebnis, Folge
 - **Abbildungen** von Personen, Herrschern und Orten aus Wikipedia/Wikimedia Commons, mit Urheber, Lizenz und Link unter jedem Bild (antippen = groß anzeigen)
+- **Lehren** bei wichtigen Ereignissen: 🧠 kluge Züge, die sich auf andere Lagen übertragen lassen, ⚠️ vermeidbare Fehler, 💡 allgemeine Lehren und (in der Machiavelli-Epoche) 📜 Machiavellis Lehren aus „Der Fürst“ und den „Discorsi“. Alle Lehren einer Epoche stehen im Überblick (📖 → „Alle Lehren der Epoche“); ein Tipp darauf springt zum Ereignis
 - **Feldzüge, Reisen und Flottenwege** als animierte Linien
 - **Herrscher und Anführer** zum gewählten Jahr
 - **Sprachausgabe** (🔊 oben, an/aus): liest jede neu geöffnete Ereigniskarte vor; einzelne Karten mit „Vorlesen“
@@ -43,6 +45,7 @@ Direktlinks: `karte.html?e=rom#ereignis=cannae216`, `karte.html?e=griechen#jahr=
 - `karte.html`, `app.js`, `style.css`: die Karten-App (für alle Epochen gleich)
 - `epochen/epochen.js`: Liste der Epochen für das Menü
 - `epochen/<id>/history.js`: alle Inhalte einer Epoche (Parteien, Regionen über die Zeit, Ereignisse, Feldzüge, Herrscher, Überblick, Quiz)
+- `epochen/<id>/lehren.js`: Lehren je Ereignis als `[Art, Regel, Erklärung]` mit Art `z` (kluger Zug), `f` (vermeidbarer Fehler), `r` (Lehre), `m` (Machiavellis Lehre)
 - `epochen/<id>/bilder.js`: Abbildungen je Ereignis (Wikipedia-Artikel und Datei auf Wikimedia Commons; Urheber und Lizenz werden beim Anzeigen über die Commons-API geladen)
 - `epochen/<id>/map-data.js`, `regions-data.js`: Kartendaten, erzeugt mit den Skripten in `tools/`
 
@@ -55,7 +58,7 @@ python3 tools/build_map.py <natural-earth-geojson> epochen/rom/map-data.js -10.5
 python3 tools/build_regions.py tools epochen/rom/regions-data.js regions_welt -10.5 46 23.5 57 42
 ```
 
-Ausschnitte: Hellas `11 56 23.5 48.5 36 0.24` (Regionen: `regions_griechen`), Alexander `18 78.5 22 46 35 0.32`, Altes Testament `24 54 23.5 41.5 32 0.22`, Neues Testament `11 46 29 46 37 0.2` (Regionen jeweils `regions_welt`), Sagen `7.5 44.5 29 47.5 38 0.26` (`regions_griechen`), Kreuzzüge `-10.5 50 28 57.5 42 0.32`, Mittelalter `-11 45 34 63 48 0.32`, Revolution `-10 36 29 56 44 0.26` (jeweils `regions_europa`), Entdecker `-180 180 -58 80 25 2.2 6` (`regions_erde`; die Zahl 6 ist die Mindestfläche für Inseln).
+Ausschnitte: Hellas `11 56 23.5 48.5 36 0.24` (Regionen: `regions_griechen`), Alexander `18 78.5 22 46 35 0.32`, Altes Testament `24 54 23.5 41.5 32 0.22`, Neues Testament `11 46 29 46 37 0.2` (Regionen jeweils `regions_welt`), Sagen `7.5 44.5 29 47.5 38 0.26` (`regions_griechen`), Kreuzzüge `-10.5 50 28 57.5 42 0.32`, Mittelalter `-11 45 34 63 48 0.32`, Revolution `-10 36 29 56 44 0.26` (jeweils `regions_europa`), Machiavelli `0.5 20 36.5 48.8 44 0.18` (`regions_italien`: Italien der Renaissance mit Stadtstaaten, sonst wie `regions_europa`), Entdecker `-180 180 -58 80 25 2.2 6` (`regions_erde`; die Zahl 6 ist die Mindestfläche für Inseln).
 
 ## Hinweise zu den Inhalten
 
