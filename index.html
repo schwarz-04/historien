@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Historien – Geschichte auf der Karte</title>
-<meta name="description" content="Interaktive Geschichtskarten: Altes Testament, Griechen und Perser, Alexander der Große, Römisches Reich, Neues Testament.">
+<meta name="description" content="Interaktive Geschichtskarten: Altes Testament, griechische Sagen, Griechen und Perser, Alexander der Große, Römisches Reich, Neues Testament, Mittelalter, Kreuzzüge, Entdecker der Welt, Französische Revolution.">
 <meta name="theme-color" content="#f4ecdc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,6 +37,7 @@
   .tlbar span { overflow: visible; }
   .tlbar.out span { position: absolute; left: calc(100% + 6px); color: var(--ink); }
   .tlbar.outl span { position: absolute; right: calc(100% + 6px); color: var(--ink); }
+  .tlbreak { position: absolute; bottom: 15px; width: 10px; height: 16px; margin-left: -5px; background: repeating-linear-gradient(110deg, transparent 0 3px, #b9a77f 3px 5px, transparent 5px 8px); }
   .chr { position: absolute; top: 0; bottom: 22px; width: 0; border-left: 2px dashed #b9a77f; }
   .chr span { position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
 
@@ -92,7 +93,7 @@
     Dein Fortschritt wird nur in diesem Browser gespeichert.
   </footer>
 </div>
-<script src="epochen/epochen.js?v=3"></script>
+<script src="epochen/epochen.js?v=5"></script>
 <script>
 (function () {
   var E = window.EPOCHEN;
@@ -101,16 +102,17 @@
     try { return JSON.parse(localStorage.getItem(id === 'griechen' ? 'hellas-karte-v1' : 'historien-' + id)) || {}; } catch (e) { return {}; }
   }
   // Zeitleiste
-  var A = -2000, B = 500;
+  // Zwei Maßstäbe: Altertum (2000 v. Chr.–500 n. Chr.) links, Mittelalter und Neuzeit (500–1850) rechts
+  var A = -2000, MID = 500, B = 1850, SPLIT = 56;
   var box = document.getElementById('tlbox');
-  var x = function (y) { return (y - A) / (B - A) * 100; };
+  var x = function (y) { return y <= MID ? (y - A) / (MID - A) * SPLIT : SPLIT + (y - MID) / (B - MID) * (100 - SPLIT); };
   var html = '';
   var small = (box.clientWidth || 800) < 600;
-  (small ? [-2000, -1000, 1, 500] : [-2000, -1500, -1000, -500, 1, 500]).forEach(function (y) {
-    var t = y < 0 ? (-y) + (small ? ' v.' : ' v. Chr.') : (y === 1 ? 'Chr. Geb.' : y + (small ? ' n.' : ' n. Chr.'));
+  (small ? [-2000, -1000, 1, 500, 1000, 1500] : [-2000, -1500, -1000, -500, 1, 500, 1000, 1500, 1800]).forEach(function (y) {
+    var t = y < 0 ? (-y) + (small ? ' v.' : ' v. Chr.') : (y === 1 ? 'Chr. Geb.' : y + (small || y > 500 ? '' : ' n. Chr.'));
     html += '<span class="tltick" style="left:' + Math.min(96, Math.max(4, x(y))) + '%">' + t + '</span>';
   });
-  html += '<div class="tlaxis"></div>';
+  html += '<div class="tlaxis"></div><div class="tlbreak" style="left:' + SPLIT + '%" title="Ab hier anderer Maßstab"></div>';
   // Reihen so verteilen, dass sich Balken und Beschriftungen nicht überdecken
   var rows = [];
   var bw = box.clientWidth || 800;

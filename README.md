@@ -9,10 +9,15 @@ Interaktive Geschichtskarten für die Schule: ein Menü mit Epochen, zu jeder Ep
 | Epoche | Zeitraum | Abschnitte |
 |---|---|---|
 | 📜 Das Alte Testament | ca. 1850–400 v. Chr. | Erzväter · Ägypten und Auszug · Richterzeit · Königreich · Israel und Juda · Exil und Rückkehr |
+| 🏺 Griechische Sagen | Sagenzeit (antike Zählung) bis Homer | Heldensagen · Trojanischer Krieg · Irrfahrten und Heimkehr · Homer |
 | 🏛️ Hellas im Krieg | 560–404 v. Chr. | Aufstieg Persiens · Ionischer Aufstand · Perserkriege · Zwischen den Kriegen · Peloponnesischer Krieg |
 | ⚔️ Alexander der Große | 359–301 v. Chr. | Aufstieg Makedoniens · Sieg über Persien · Zug nach Osten · Rückkehr und Tod · Diadochen |
 | 🦅 Das Römische Reich | 753 v. Chr.–476 n. Chr. | Königszeit · Republik · Kaiserzeit |
 | ✝️ Das Neue Testament | ca. 7 v. Chr.–100 n. Chr. | Geburt und Kindheit · Wirken Jesu · Die ersten Christen · Reisen des Paulus · Rom und Ausblick |
+| 🛡️ Kriege im Mittelalter | 732–1492 | Frühmittelalter · Hochmittelalter · Spätmittelalter · Ende des Mittelalters |
+| ✠ Die Kreuzzüge | 1095–1291 | Erster Kreuzzug · Kreuzfahrerstaaten · Dritter Kreuzzug · Späte Kreuzzüge |
+| 🧭 Entdecker der Welt | 1271–1804 (Weltkarte) | Wege nach Asien · Um Afrika herum · Neue Welten · Eroberer und Weltumsegler · Vermessung der Welt |
+| 🇫🇷 Die Französische Revolution | 1774–1804 | Vorabend · Die Revolution beginnt · Republik und Terror · Direktorium · Napoleon |
 
 ## Was jede Karte kann
 
@@ -50,7 +55,7 @@ python3 tools/build_map.py <natural-earth-geojson> epochen/rom/map-data.js -10.5
 python3 tools/build_regions.py tools epochen/rom/regions-data.js regions_welt -10.5 46 23.5 57 42
 ```
 
-Ausschnitte: Hellas `11 56 23.5 48.5 36 0.24` (Regionen: `regions_griechen`), Alexander `18 78.5 22 46 35 0.32`, Altes Testament `24 54 23.5 41.5 32 0.22`, Neues Testament `11 46 29 46 37 0.2` (Regionen jeweils `regions_welt`).
+Ausschnitte: Hellas `11 56 23.5 48.5 36 0.24` (Regionen: `regions_griechen`), Alexander `18 78.5 22 46 35 0.32`, Altes Testament `24 54 23.5 41.5 32 0.22`, Neues Testament `11 46 29 46 37 0.2` (Regionen jeweils `regions_welt`), Sagen `7.5 44.5 29 47.5 38 0.26` (`regions_griechen`), Kreuzzüge `-10.5 50 28 57.5 42 0.32`, Mittelalter `-11 45 34 63 48 0.32`, Revolution `-10 36 29 56 44 0.26` (jeweils `regions_europa`), Entdecker `-180 180 -58 80 25 2.2 6` (`regions_erde`; die Zahl 6 ist die Mindestfläche für Inseln).
 
 ## Hinweise zu den Inhalten
 

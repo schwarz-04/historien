@@ -13,6 +13,7 @@ OUT = sys.argv[2]
 A = [float(v) for v in sys.argv[3:]] or [11.0, 46.0, 29.5, 46.0, 38.0, 0.22]
 LON0, LON1, LAT0, LAT1, PHI = A[:5]
 EPS = A[5] if len(A) > 5 else 0.22
+MINA = A[6] if len(A) > 6 else None  # Mindestfläche (px²) für Inseln, optional
 K = 40.0
 CX = K * math.cos(math.radians(PHI))
 W = (LON1 - LON0) * CX
@@ -160,7 +161,12 @@ RIVERS = {"Nile", "Rosetta Branch", "Damietta Branch", "Danube", "Euphrates", "A
           "Ebro", "Elbe", "Loire", "Amu  Darya", "Syr  Darya", "Panj", "Tajo", "Tejo", "Chenab", "Dniester", "Don",
           "Duero", "Garonne", "Helmand", "Po", "Rhne", "Rhône", "Sutlej", "Thames", "Jhelum", "Beas", "Ravi",
           "Kabul", "Dnepre", "Dnipro", "Arno", "Vardar", "Axios", "Maritsa", "Morava", "Sava", "Drava", "Main",
-          "Mosel", "Moselle", "Weser", "Lippe", "Volga", "Tisa", "Mur", "Inn"}
+          "Mosel", "Moselle", "Weser", "Lippe", "Volga", "Tisa", "Mur", "Inn",
+          "Mississippi", "Missouri", "Ohio", "Amazonas", "Orinoco", "Paraná", "Niger", "Congo", "Zambezi", "Chang Jiang",
+          "Yangtze", "Huang", "Ganges", "Brahmaputra", "Ob", "Yenisey", "Lena", "Amur", "Mekong", "St. Lawrence",
+          "Oder", "Vistula", "Neva", "Daugava", "Neman", "Guadalquivir", "Shannon", "Severn", "Vltava", "Marne",
+          "Maas", "Schelde", "Dordogne", "Durance", "Bug", "Pripyat", "Prut", "Olt", "Mures", "Gambia", "Limpopo",
+          "Colorado", "Rio Grande", "Hudson", "Volkhov", "Kama"}
 KIZ = "Kiz"
 
 
@@ -183,7 +189,10 @@ def build_rivers(fn, eps):
 
 
 LAKES = {"Dead Sea", "Sea of Galilee", "Lake Van", "Lake Urmia", "Lake Tuz", "Lake Sevan", "Lake Geneva",
-         "Bodensee", "Lago di Garda", "Lake Balaton", "Lake Skadar", "Lago di Bracciano", "Issyk-Kul", "Lake Balkhash"}
+         "Bodensee", "Lago di Garda", "Lake Balaton", "Lake Skadar", "Lago di Bracciano", "Issyk-Kul", "Lake Balkhash",
+         "Lake Superior", "Lake Michigan", "Lake Huron", "Lake Erie", "Lake Ontario", "Lake Victoria", "Lake Tanganyika",
+         "Lake Malawi", "Lake Baikal", "Lake Ladoga", "Lake Onega", "Lake Peipus", "Lago Titicaca", "Lake Chad",
+         "Great Bear Lake", "Great Slave Lake", "Lake Winnipeg", "North Aral Sea", "South Aral Sea", "Vänern", "Vättern"}
 
 
 def build_lakes(fn, eps):
@@ -204,8 +213,8 @@ def build_lakes(fn, eps):
     return "".join(parts)
 
 
-land, n1 = build_land([f"{SRC}/ne_10m_land.geojson"], EPS, 0.05)
-isl, n2 = build_land([f"{SRC}/ne_10m_minor_islands.geojson"], max(0.15, EPS * 0.7), 0.02 if EPS < 0.3 else 0.3)
+land, n1 = build_land([f"{SRC}/ne_10m_land.geojson"], EPS, MINA if MINA is not None else 0.05)
+isl, n2 = build_land([f"{SRC}/ne_10m_minor_islands.geojson"], max(0.15, EPS * 0.7), MINA if MINA is not None else (0.02 if EPS < 0.3 else 0.3))
 riv = build_rivers(f"{SRC}/ne_10m_rivers_lake_centerlines.geojson", max(0.6, EPS * 2))
 lakes = build_lakes(f"{SRC}/ne_10m_lakes.geojson", EPS)
 

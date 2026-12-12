@@ -18,10 +18,11 @@
   const proj = (lon, lat) => [(lon - M.lon0) * M.cx, (M.lat1 - lat) * M.k];
   // Zeitachse: t < 0 sind Jahre v. Chr. (t = -Jahr), ab t = 0 beginnt das Jahr 1 n. Chr. (t = Jahr - 1)
   const yearOf = t => (t < -1e-6 ? { y: -Math.floor(t + 1e-6), bc: true } : { y: Math.floor(t + 1e-6) + 1, bc: false });
-  const fmtYear = t => { const o = yearOf(t); return o.y + (o.bc ? ' v. Chr.' : ' n. Chr.'); };
+  // YEARS 'ad': alle Jahre n. Chr., Anzeige ohne Zusatz
+  const fmtYear = t => { const o = yearOf(t); return o.y + (o.bc ? ' v. Chr.' : H.YEARS === 'ad' ? '' : ' n. Chr.'); };
   const shortYear = t => { const o = yearOf(t); return mixedEra ? o.y + (o.bc ? ' v.' : ' n.') : String(o.y); };
   // Jahresangaben in den Daten: 'bc' = positive Zahlen sind Jahre v. Chr.; 'signed' = negativ v. Chr., positiv n. Chr.
-  const yearToT = y => (H.YEARS === 'signed' ? (y < 0 ? y : y - 1) : -y);
+  const yearToT = y => (H.YEARS === 'signed' ? (y < 0 ? y : y - 1) : H.YEARS === 'ad' ? y - 1 : -y);
   const fmtDataYear = y => (H.YEARS === 'signed' ? (y < 0 ? -y + ' v. Chr.' : y + ' n. Chr.') : String(y));
   const mixedEra = H.START < 0 && H.END > 0;
   const narrow = () => window.innerWidth <= 640;
@@ -112,8 +113,27 @@
     borderEls.push({ a, b, el: svgEl('path', { d: RD.borders[key], class: 'rborder' }, gBorders) });
   }
 
+  // Routen über die Datumsgrenze (±180°) in Teilstücke zerlegen
+  function splitDateline(pts) {
+    const segs = [[pts[0]]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (Math.abs(b[0] - a[0]) > 180) {
+        const bu = b[0] + (b[0] - a[0] < -180 ? 360 : -360);
+        const edge = bu > 180 ? 180 : -180;
+        const f = (edge - a[0]) / (bu - a[0]);
+        const lat = a[1] + f * (b[1] - a[1]);
+        segs[segs.length - 1].push([edge, lat]);
+        segs.push([[-edge, lat]]);
+      }
+      segs[segs.length - 1].push(b);
+    }
+    return segs;
+  }
   // Feldzüge: Catmull-Rom geglättet
   function smoothPath(pts) {
+    const segs = splitDateline(pts);
+    if (segs.length > 1) return segs.map(smoothPath).join('');
     const P = pts.map(p => proj(p[0], p[1]));
     if (P.length < 3) return 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
     let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
@@ -132,9 +152,10 @@
     const col = darker(H.FACTIONS[r.f].color);
     const casing = svgEl('path', { d, class: 'routecase' }, gRoutes);
     const line = svgEl('path', { d, class: 'route ' + (r.sea ? 'sea' : 'landr'), stroke: col }, gRoutes);
-    const n = r.pts.length;
-    const end = proj(r.pts[n - 1][0], r.pts[n - 1][1]);
-    const pre = proj(r.pts[n - 2][0], r.pts[n - 2][1]);
+    const segs = splitDateline(r.pts), last = segs[segs.length - 1];
+    const n = last.length;
+    const end = proj(last[n - 1][0], last[n - 1][1]);
+    const pre = proj(last[Math.max(0, n - 2)][0], last[Math.max(0, n - 2)][1]);
     const arrow = svgEl('path', { d: 'M0 0L-13 -7L-10 0L-13 7Z', fill: col, class: 'arrowhead', stroke: '#fff', 'stroke-width': 1.2, visibility: 'hidden' }, gArrows);
     routeEls[id] = { casing, line, arrow, end, ang: Math.atan2(end[1] - pre[1], end[0] - pre[0]) * 180 / Math.PI, on: false };
   }
