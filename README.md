@@ -58,4 +58,4 @@ Grenzen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen und sind oft 
 
 ## Datenschutz
 
-Keine Konten, kein Server, keine Werbung. Fortschritt und Einstellungen bleiben lokal im Browser. Schriften werden von Google Fonts geladen. Die Abbildungen und ihre Lizenzangaben werden direkt von Wikimedia (commons.wikimedia.org, upload.wikimedia.org) geladen; dabei sieht Wikimedia die IP-Adresse. Bilder lassen sich in den Einstellungen (☰ Legende) ausschalten. Die Sprachausgabe nutzt die Stimmen des Geräts bzw. Browsers (manche Browser verwenden dafür Online-Stimmen).
+Keine Konten, kein Server, keine Werbung. Fortschritt und Einstellungen bleiben lokal im Browser. Schriften werden von Google Fonts geladen. Die Abbildungen und ihre Lizenzangaben werden direkt von Wikimedia (commons.wikimedia.org, thumb.wikimedia.org bzw. upload.wikimedia.org) geladen; dabei sieht Wikimedia die IP-Adresse. Bilder lassen sich in den Einstellungen (☰ Legende) ausschalten. Die Sprachausgabe nutzt die Stimmen des Geräts bzw. Browsers (manche Browser verwenden dafür Online-Stimmen).
