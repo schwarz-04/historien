@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -26,6 +26,7 @@
       </div>
     </div>
     <div class="actions">
+      <button class="btn" id="btnSpeak" aria-pressed="false" title="Sprachausgabe an/aus"><span class="ico" aria-hidden="true">🔇</span><span class="bl">Vorlesen</span></button>
       <button class="btn" id="btnOverview" title="Ursachen, Verlauf und Folgen"><span aria-hidden="true">📖</span><span class="bl">Überblick</span></button>
       <button class="btn" id="btnQuiz" title="Teste dein Wissen"><span aria-hidden="true">❓</span><span class="bl">Quiz</span></button>
       <button class="btn" id="btnPanel" title="Legende und Herrscher"><span aria-hidden="true">☰</span><span class="bl">Legende</span></button>
@@ -68,13 +69,14 @@
       </section>
       <section>
         <h2>Einstellungen</h2>
-        <label class="opt"><input type="checkbox" id="optSpeak"> In der Tour automatisch vorlesen</label>
+        <label class="opt"><input type="checkbox" id="optSpeak"> Sprachausgabe: Ereignisse automatisch vorlesen</label>
+        <label class="opt"><input type="checkbox" id="optImages"> Bilder aus Wikipedia anzeigen</label>
       </section>
       <section>
         <h2>Dein Fortschritt</h2>
         <div id="progress"></div>
       </section>
-      <p class="credits">Karte: Natural Earth (gemeinfrei). Grenzen und Zahlen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen (vor allem Herodot und Thukydides) und sind oft übertrieben; wo möglich stehen heutige Schätzungen dabei.</p>
+      <p class="credits">Karte: Natural Earth (gemeinfrei). Grenzen und Zahlen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen und sind oft übertrieben; wo möglich stehen heutige Schätzungen dabei.<br>Bilder: Wikipedia und Wikimedia Commons; Urheber und Lizenz stehen unter jedem Bild. Die Bilder werden direkt von Wikimedia geladen (dabei wird deine IP-Adresse an Wikimedia übermittelt); du kannst sie oben in den Einstellungen ausschalten. Die Sprachausgabe nutzt die Stimmen deines Geräts bzw. Browsers.</p>
     </aside>
   </div>
 
@@ -118,13 +120,13 @@
     var id = new URLSearchParams(location.search).get('e') || 'griechen';
     var ep = (window.EPOCHEN || []).filter(function (x) { return x.id === id; })[0];
     if (!ep) { location.replace('index.html'); return; }
-    var files = ['epochen/' + id + '/map-data.js', 'epochen/' + id + '/regions-data.js', 'epochen/' + id + '/history.js', 'app.js'];
+    var files = ['epochen/' + id + '/map-data.js', 'epochen/' + id + '/regions-data.js', 'epochen/' + id + '/history.js', 'epochen/' + id + '/bilder.js', 'app.js'];
     (function next(i) {
       if (i >= files.length) return;
       var s = document.createElement('script');
       s.src = files[i] + '?v=' + (ep.v || 2);
       s.onload = function () { next(i + 1); };
-      s.onerror = function () { document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Die Daten dieser Epoche konnten nicht geladen werden. <a href="index.html">Zurück zur Auswahl</a></p>'; };
+      s.onerror = function () { if (/bilder\.js$/.test(files[i])) { next(i + 1); return; } document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Die Daten dieser Epoche konnten nicht geladen werden. <a href="index.html">Zurück zur Auswahl</a></p>'; };
       document.body.appendChild(s);
     })(0);
   })();

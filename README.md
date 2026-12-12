@@ -19,9 +19,11 @@ Interaktive Geschichtskarten für die Schule: ein Menü mit Epochen, zu jeder Ep
 - **Konfliktparteien und Reiche in Farbe** mit Legende, die sich dem Zeitabschnitt anpasst (schraffiert = Aufstand)
 - **Zeitstrahl**: Regler ziehen, Ereignis-Punkte antippen, ⏮ ⏭ springen, Abschnitte zoomen den Zeitstrahl
 - **Ereigniskarten** direkt am Ort: Text, beide Seiten mit Anführern und (geschätzten) Truppenstärken, Ergebnis, Folge
+- **Abbildungen** von Personen, Herrschern und Orten aus Wikipedia/Wikimedia Commons, mit Urheber, Lizenz und Link unter jedem Bild (antippen = groß anzeigen)
 - **Feldzüge, Reisen und Flottenwege** als animierte Linien
 - **Herrscher und Anführer** zum gewählten Jahr
-- **Geführte Tour** (▶), auf Wunsch mit Vorlesen
+- **Sprachausgabe** (🔊 oben, an/aus): liest jede neu geöffnete Ereigniskarte vor; einzelne Karten mit „Vorlesen“
+- **Geführte Tour** (▶), bei eingeschalteter Sprachausgabe vorgelesen
 - **Überblick** (📖): Ursachen, Verlauf, Folgen, Merksatz
 - **Quiz** (❓) mit Auswahl-, Jahres- und „Wo liegt …?“-Fragen auf der Karte
 - **Fortschritt** (entdeckte Ereignisse, Quiz-Sterne) bleibt im Browser gespeichert
@@ -36,9 +38,10 @@ Direktlinks: `karte.html?e=rom#ereignis=cannae216`, `karte.html?e=griechen#jahr=
 - `karte.html`, `app.js`, `style.css`: die Karten-App (für alle Epochen gleich)
 - `epochen/epochen.js`: Liste der Epochen für das Menü
 - `epochen/<id>/history.js`: alle Inhalte einer Epoche (Parteien, Regionen über die Zeit, Ereignisse, Feldzüge, Herrscher, Überblick, Quiz)
+- `epochen/<id>/bilder.js`: Abbildungen je Ereignis (Wikipedia-Artikel und Datei auf Wikimedia Commons; Urheber und Lizenz werden beim Anzeigen über die Commons-API geladen)
 - `epochen/<id>/map-data.js`, `regions-data.js`: Kartendaten, erzeugt mit den Skripten in `tools/`
 
-Neue Epoche anlegen: Ordner unter `epochen/` mit den drei Dateien anlegen und in `epochen/epochen.js` eintragen.
+Neue Epoche anlegen: Ordner unter `epochen/` mit den Dateien anlegen und in `epochen/epochen.js` eintragen.
 
 Kartendaten erzeugen (Natural Earth 1:10m, gemeinfrei):
 
@@ -55,4 +58,4 @@ Grenzen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen und sind oft 
 
 ## Datenschutz
 
-Keine Konten, kein Server, keine Werbung. Fortschritt bleibt lokal im Browser. Schriften werden von Google Fonts geladen.
+Keine Konten, kein Server, keine Werbung. Fortschritt und Einstellungen bleiben lokal im Browser. Schriften werden von Google Fonts geladen. Die Abbildungen und ihre Lizenzangaben werden direkt von Wikimedia (commons.wikimedia.org, upload.wikimedia.org) geladen; dabei sieht Wikimedia die IP-Adresse. Bilder lassen sich in den Einstellungen (☰ Legende) ausschalten. Die Sprachausgabe nutzt die Stimmen des Geräts bzw. Browsers (manche Browser verwenden dafür Online-Stimmen).

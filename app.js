@@ -49,6 +49,14 @@
   saved.seen = saved.seen || {};
   saved.quiz = saved.quiz || {};
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* privat */ } };
+  // Einstellungen gelten für alle Epochen
+  const PKEY = 'historien-einstellungen';
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { prefs = {}; }
+  if (prefs.speech === undefined) prefs.speech = !!saved.autoSpeak;
+  if (prefs.images === undefined) prefs.images = true;
+  const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) { /* privat */ } };
+  const BILDER = window.BILDER || {};
 
   // ---------- Zustand ----------
   const state = {
@@ -478,6 +486,7 @@
       <button class="iconbtn x" data-act="close" aria-label="Karte schließen">✕</button>
       <div class="meta"><span class="kind" aria-hidden="true">${KINDS[ev.k][0]}</span><span>${esc(ev.date)} · ${esc(KINDS[ev.k][1])}</span></div>
       <h3>${esc(ev.title)}</h3>
+      ${figuresHTML(ev)}
       <p>${esc(ev.text)}</p>
       ${sides ? `<div class="sides">${sides}</div>` : ''}
       ${ev.result ? `<div class="result">${esc(ev.result)}</div>` : ''}
@@ -490,7 +499,108 @@
       </div>`;
     card.hidden = false;
     card.scrollTop = 0;
+    loadFigures(ev);
     requestRender();
+    if (prefs.speech && !state.playing) {
+      clearTimeout(state.autoSpeakTimer);
+      const id = ev.id;
+      state.autoSpeakTimer = setTimeout(() => {
+        if (state.cardFor === id && !card.hidden && !state.quiz && !state.playing && prefs.speech) speakEvent(EV_BY_ID[id]);
+      }, 800);
+    }
+  }
+
+  // ---------- Abbildungen (Wikipedia / Wikimedia Commons) ----------
+  const META = {};       // Datei -> {thumb, w, h, url, page, artist, license, licenseUrl} oder null
+  const metaWait = {};   // Datei -> Promise
+  const wikiUrl = (w, a) => `https://${w}.wikipedia.org/wiki/${encodeURIComponent(a.replace(/ /g, '_'))}`;
+  const figsOf = ev => (prefs.images && BILDER[ev.id]) || [];
+  function figuresHTML(ev) {
+    const figs = figsOf(ev);
+    if (!figs.length) return '';
+    return `<div class="figs${figs.length === 1 ? ' one' : ''}">` + figs.map((f, i) => {
+      const label = f[3] || f[1];
+      return `<figure class="fig loading" data-i="${i}">
+        <button class="figimg" data-act="zoom" data-i="${i}" aria-label="Bild vergrößern: ${esc(label)}"><img alt="${esc(label)}" decoding="async"></button>
+        <figcaption><a href="${esc(wikiUrl(f[0], f[1]))}" target="_blank" rel="noopener" title="Artikel in der Wikipedia${f[0] === 'en' ? ' (englisch)' : ''}">${esc(label)}</a><span class="cred"></span></figcaption>
+      </figure>`;
+    }).join('') + '</div>';
+  }
+  function fetchMeta(files) {
+    const need = files.filter(f => !(f in META) && !metaWait[f]);
+    if (need.length) {
+      const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*' +
+        '&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl' +
+        '&titles=' + encodeURIComponent(need.map(f => 'File:' + f).join('|'));
+      const strip = h => (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+      const p = fetch(url).then(r => r.json()).then(d => {
+        const q = d.query || {}, norm = {};
+        (q.normalized || []).forEach(n => { norm[n.to] = n.from; });
+        (q.pages || []).forEach(pg => {
+          const f = (norm[pg.title] || pg.title).replace(/^File:/, '').replace(/ /g, '_');
+          const ii = pg.imageinfo && pg.imageinfo[0];
+          if (!ii) { META[f] = null; return; }
+          const m = ii.extmetadata || {};
+          let artist = strip(m.Artist && m.Artist.value);
+          if (artist.length > 90) artist = artist.slice(0, 88) + '…';
+          META[f] = {
+            thumb: ii.thumburl || ii.url, url: ii.url, w: ii.width, page: ii.descriptionurl,
+            artist: artist || 'unbekannt', license: strip(m.LicenseShortName && m.LicenseShortName.value), licenseUrl: (m.LicenseUrl && m.LicenseUrl.value) || ''
+          };
+        });
+        need.forEach(f => { if (!(f in META)) META[f] = null; });
+      }).catch(() => { need.forEach(f => { delete metaWait[f]; }); });
+      need.forEach(f => { metaWait[f] = p; });
+    }
+    return Promise.all(files.map(f => metaWait[f] || Promise.resolve()));
+  }
+  function bigUrl(m) {
+    if (m.w > 1000 && /\/500px-/.test(m.thumb)) return m.thumb.replace('/500px-', '/960px-');
+    return m.w > 1000 ? m.thumb : m.url;
+  }
+  function creditNode(m) {
+    const span = document.createDocumentFragment();
+    const a = document.createElement('a');
+    a.href = m.page; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Bild: ' + m.artist + (m.license ? ', ' + m.license : '');
+    a.title = 'Bildquelle und Lizenz auf Wikimedia Commons';
+    span.appendChild(a);
+    return span;
+  }
+  function loadFigures(ev) {
+    const figs = figsOf(ev);
+    if (!figs.length) return;
+    fetchMeta(figs.map(f => f[2])).then(() => {
+      if (state.cardFor !== ev.id) return;
+      const box = card.querySelector('.figs');
+      if (!box) return;
+      figs.forEach((f, i) => {
+        const el = box.querySelector(`.fig[data-i="${i}"]`);
+        const m = META[f[2]];
+        if (!el) return;
+        if (!m) { el.remove(); return; }
+        const img = el.querySelector('img');
+        img.onload = () => { el.classList.remove('loading'); requestRender(); };
+        img.onerror = () => { el.remove(); if (!box.querySelector('.fig')) box.remove(); requestRender(); };
+        img.src = m.thumb;
+        const c = el.querySelector('.cred');
+        c.textContent = '';
+        c.appendChild(creditNode(m));
+      });
+      if (!box.querySelector('.fig')) box.remove();
+      box.classList.toggle('one', box.querySelectorAll('.fig').length === 1);
+    });
+  }
+  function zoomFigure(ev, i) {
+    const f = figsOf(ev)[i], m = f && META[f[2]];
+    if (!m) return;
+    const label = f[3] || f[1];
+    openModal(label, `<figure class="bigfig"><img alt="${esc(label)}" src="${esc(bigUrl(m))}">
+      <figcaption><span class="cred"></span><br>
+      <a href="${esc(m.page)}" target="_blank" rel="noopener">Datei auf Wikimedia Commons</a> ·
+      <a href="${esc(wikiUrl(f[0], f[1]))}" target="_blank" rel="noopener">Wikipedia-Artikel „${esc(f[1])}“${f[0] === 'en' ? ' (englisch)' : ''}</a>
+      ${m.licenseUrl ? ` · <a href="${esc(m.licenseUrl)}" target="_blank" rel="noopener">Lizenztext</a>` : ''}</figcaption></figure>`);
+    $('modalBody').querySelector('.cred').appendChild(creditNode(m));
   }
   card.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -499,6 +609,7 @@
     const ev = EV_BY_ID[state.focusId];
     if (act === 'close') { state.dismissed = state.focusId; stopSpeak(); updateCard(); }
     else if (act === 'speak') { if (speaking) stopSpeak(); else speakEvent(ev); }
+    else if (act === 'zoom') { zoomFigure(ev, +b.dataset.i); }
     else if (act === 'prev') { stopPlay(); stepEvent(-1); }
     else if (act === 'next') { stopPlay(); stepEvent(1); }
   });
@@ -834,7 +945,7 @@
       if (tok !== state.playToken) return;
       state.cardFor = null; updateCard();
       await sleep(400);
-      if (saved.autoSpeak && 'speechSynthesis' in window) {
+      if (prefs.speech && 'speechSynthesis' in window) {
         speakEvent(ev);
         while (speaking && tok === state.playToken && !state.skip) await sleep(250);
         await sleep(700);
@@ -976,9 +1087,29 @@
   function hideHint() { $('hint').classList.add('gone'); }
 
   // ---------- Seitenleiste mobil ----------
-  $('optSpeak').checked = !!saved.autoSpeak;
-  if (!('speechSynthesis' in window)) $('optSpeak').disabled = true;
-  $('optSpeak').onchange = e => { saved.autoSpeak = e.target.checked; persist(); };
+  function setSpeech(on) {
+    prefs.speech = !!on; savePrefs();
+    $('optSpeak').checked = prefs.speech;
+    const b = $('btnSpeak');
+    b.setAttribute('aria-pressed', prefs.speech);
+    b.classList.toggle('on', prefs.speech);
+    b.querySelector('.ico').textContent = prefs.speech ? '🔊' : '🔇';
+    b.title = prefs.speech ? 'Sprachausgabe ist an (klicken zum Ausschalten)' : 'Sprachausgabe ist aus (klicken zum Einschalten)';
+  }
+  if ('speechSynthesis' in window) {
+    setSpeech(prefs.speech);
+    $('optSpeak').onchange = e => { setSpeech(e.target.checked); if (!prefs.speech) stopSpeak(); };
+    $('btnSpeak').onclick = () => {
+      setSpeech(!prefs.speech);
+      if (!prefs.speech) stopSpeak();
+      else if (!card.hidden && state.focusId && !state.quiz) speakEvent(EV_BY_ID[state.focusId]);
+    };
+  } else {
+    $('optSpeak').disabled = true;
+    $('btnSpeak').hidden = true;
+  }
+  $('optImages').checked = prefs.images;
+  $('optImages').onchange = e => { prefs.images = e.target.checked; savePrefs(); state.cardFor = null; updateCard(); };
   $('btnPanel').onclick = () => $('panel').classList.toggle('open');
   $('closePanel').onclick = () => $('panel').classList.remove('open');
 
