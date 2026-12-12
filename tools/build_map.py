@@ -9,9 +9,12 @@ import json, math, sys
 
 SRC = sys.argv[1]
 OUT = sys.argv[2]
-LON0, LON1, LAT0, LAT1 = 11.0, 46.0, 29.5, 46.0
+# Aufruf: build_map.py NE-ORDNER AUSGABE [LON0 LON1 LAT0 LAT1 PHI EPS]
+A = [float(v) for v in sys.argv[3:]] or [11.0, 46.0, 29.5, 46.0, 38.0, 0.22]
+LON0, LON1, LAT0, LAT1, PHI = A[:5]
+EPS = A[5] if len(A) > 5 else 0.22
 K = 40.0
-CX = K * math.cos(math.radians(38))
+CX = K * math.cos(math.radians(PHI))
 W = (LON1 - LON0) * CX
 H = (LAT1 - LAT0) * K
 PAD = 0.3  # Grad Rand fürs Zuschneiden
@@ -153,7 +156,11 @@ def build_land(files, eps, min_area):
 
 RIVERS = {"Nile", "Rosetta Branch", "Damietta Branch", "Danube", "Euphrates", "Al Furat", "Firat",
           "Tigris", "Dicle", "Evros", "Byk Menderes", "Haliacmon", "Strymnas", "Sakarya",
-          "Jordan", "Tevere", "Ceyhan"}
+          "Jordan", "Tevere", "Ceyhan", "Donau", "Shatt al Arab", "Indus", "Rhein", "Rhin", "Rhine", "Seine",
+          "Ebro", "Elbe", "Loire", "Amu  Darya", "Syr  Darya", "Panj", "Tajo", "Tejo", "Chenab", "Dniester", "Don",
+          "Duero", "Garonne", "Helmand", "Po", "Rhne", "Rhône", "Sutlej", "Thames", "Jhelum", "Beas", "Ravi",
+          "Kabul", "Dnepre", "Dnipro", "Arno", "Vardar", "Axios", "Maritsa", "Morava", "Sava", "Drava", "Main",
+          "Mosel", "Moselle", "Weser", "Lippe", "Volga", "Tisa", "Mur", "Inn"}
 KIZ = "Kiz"
 
 
@@ -175,14 +182,38 @@ def build_rivers(fn, eps):
     return "".join(parts)
 
 
-land, n1 = build_land([f"{SRC}/ne_10m_land.geojson"], 0.22, 0.05)
-isl, n2 = build_land([f"{SRC}/ne_10m_minor_islands.geojson"], 0.15, 0.02)
-riv = build_rivers(f"{SRC}/ne_10m_rivers_lake_centerlines.geojson", 0.6)
+LAKES = {"Dead Sea", "Sea of Galilee", "Lake Van", "Lake Urmia", "Lake Tuz", "Lake Sevan", "Lake Geneva",
+         "Bodensee", "Lago di Garda", "Lake Balaton", "Lake Skadar", "Lago di Bracciano", "Issyk-Kul", "Lake Balkhash"}
+
+
+def build_lakes(fn, eps):
+    d = json.load(open(fn))
+    parts = []
+    for f in d["features"]:
+        if f["properties"].get("name") not in LAKES or f["geometry"] is None:
+            continue
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            for ring in poly:
+                c = clip_ring(ring, LON0 - PAD, LAT0 - PAD, LON1 + PAD, LAT1 + PAD)
+                if len(c) < 3:
+                    continue
+                s = rdp_ring([proj(p) for p in c], eps)
+                if len(s) >= 3:
+                    parts.append(ring_path_abs(s))
+    return "".join(parts)
+
+
+land, n1 = build_land([f"{SRC}/ne_10m_land.geojson"], EPS, 0.05)
+isl, n2 = build_land([f"{SRC}/ne_10m_minor_islands.geojson"], max(0.15, EPS * 0.7), 0.02 if EPS < 0.3 else 0.3)
+riv = build_rivers(f"{SRC}/ne_10m_rivers_lake_centerlines.geojson", max(0.6, EPS * 2))
+lakes = build_lakes(f"{SRC}/ne_10m_lakes.geojson", EPS)
 
 with open(OUT, "w") as fh:
     fh.write("// Küstenlinien und Flüsse: Natural Earth 1:10m (Public Domain), zugeschnitten und vereinfacht.\n")
     fh.write("// Erzeugt mit tools/build_map.py. Projektion: siehe dort.\n")
     fh.write(f"window.MAPDATA={{w:{fmt(W)},h:{fmt(H)},lon0:{LON0},lat1:{LAT1},k:{K},cx:{CX:.4f},\n")
     fh.write("land:" + json.dumps(land + isl) + ",\n")
+    fh.write("lakes:" + json.dumps(lakes) + ",\n")
     fh.write("rivers:" + json.dumps(riv) + "};\n")
 print("points", n1, n2, "bytes", len(land) + len(isl) + len(riv), "W", W, "H", H)

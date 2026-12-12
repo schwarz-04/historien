@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   const H = window.HISTORY, M = window.MAPDATA, RD = window.REGIONDATA;
+  H.EVENTS.sort((a, b) => a.t - b.t);
+  H.RULER_NOTES = H.RULER_NOTES || {};
+  const MAXZ = H.MAXZOOM || 16;
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs, parent) => {
@@ -13,24 +16,34 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const proj = (lon, lat) => [(lon - M.lon0) * M.cx, (M.lat1 - lat) * M.k];
-  const bcYear = t => -Math.floor(t + 1e-6);
-  const fmtYear = t => bcYear(t) + ' v. Chr.';
+  // Zeitachse: t < 0 sind Jahre v. Chr. (t = -Jahr), ab t = 0 beginnt das Jahr 1 n. Chr. (t = Jahr - 1)
+  const yearOf = t => (t < -1e-6 ? { y: -Math.floor(t + 1e-6), bc: true } : { y: Math.floor(t + 1e-6) + 1, bc: false });
+  const fmtYear = t => { const o = yearOf(t); return o.y + (o.bc ? ' v. Chr.' : ' n. Chr.'); };
+  const shortYear = t => { const o = yearOf(t); return mixedEra ? o.y + (o.bc ? ' v.' : ' n.') : String(o.y); };
+  // Jahresangaben in den Daten: 'bc' = positive Zahlen sind Jahre v. Chr.; 'signed' = negativ v. Chr., positiv n. Chr.
+  const yearToT = y => (H.YEARS === 'signed' ? (y < 0 ? y : y - 1) : -y);
+  const fmtDataYear = y => (H.YEARS === 'signed' ? (y < 0 ? -y + ' v. Chr.' : y + ' n. Chr.') : String(y));
+  const mixedEra = H.START < 0 && H.END > 0;
   const narrow = () => window.innerWidth <= 640;
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const KINDS = {
+  const KINDS = Object.assign({
     land: ['⚔️', 'Schlacht an Land'], see: ['⚓', 'Seeschlacht'], belagerung: ['🏰', 'Belagerung'],
     aufstand: ['✊', 'Aufstand'], vertrag: ['📜', 'Bündnis oder Frieden'], politik: ['🏛️', 'Politik'],
     brand: ['🔥', 'Zerstörung'], feldzug: ['🚩', 'Feldzug'], seuche: ['☠️', 'Seuche']
-  };
-  const FORDER = ['A', 'AL', 'S', 'SL', 'H', 'P', 'PV', 'I', 'N'];
-  const BLOC = { A: 'ath', AL: 'ath', S: 'spa', SL: 'spa', H: 'hel', P: 'per', PV: 'per', I: 'I', N: 'N' };
+  }, H.KINDS || {});
+  const FORDER = Object.keys(H.FACTIONS);
+  const BLOC = Object.fromEntries(FORDER.map(f => [f, H.FACTIONS[f].bloc || f]));
   const PHASE_BY_ID = Object.fromEntries(H.PHASES.map(p => [p.id, p]));
   const EV_BY_ID = Object.fromEntries(H.EVENTS.map(e => [e.id, e]));
+  document.title = H.TITLE + ' – Historien';
+  $('title').textContent = H.TITLE;
+  $('subtitle').textContent = H.SUBTITLE || '';
+  if (H.ICON) $('logo').textContent = H.ICON;
   const PLACE_BY_ID = Object.fromEntries(H.PLACES.map(p => [p[0], p]));
 
   // ---------- Speicher ----------
-  const KEY = 'hellas-karte-v1';
+  const KEY = H.STORAGE_KEY || ('historien-' + H.ID);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
   saved.seen = saved.seen || {};
@@ -42,7 +55,7 @@
     t: H.START,
     range: { id: 'all', from: H.START, to: H.END },
     view: { cx: M.w / 2, cy: M.h / 2, s: 1 },
-    s0: 1, W: 800, Hh: 600,
+    s0: 1, zf: 1, W: 800, Hh: 600,
     focusId: null, dismissed: null, cardFor: null,
     playing: false, playToken: 0,
     anim: null,
@@ -55,15 +68,21 @@
   const defs = svgEl('defs', null, svg);
   const clip = svgEl('clipPath', { id: 'landclip' }, defs);
   svgEl('path', { d: M.land }, clip);
-  const pat = svgEl('pattern', { id: 'hatchI', patternUnits: 'userSpaceOnUse', width: 10, height: 10 }, defs);
-  svgEl('rect', { width: 10, height: 10, fill: H.FACTIONS.I.color }, pat);
-  svgEl('path', { d: 'M-2 2L2 -2M0 10L10 0M8 12L12 8', stroke: '#e9fff8', 'stroke-width': 2.6, opacity: .75 }, pat);
+  const pats = [];
+  for (const f of Object.keys(H.FACTIONS)) {
+    if (!H.FACTIONS[f].hatch) continue;
+    const pat = svgEl('pattern', { id: 'hatch-' + f, patternUnits: 'userSpaceOnUse', width: 10, height: 10 }, defs);
+    svgEl('rect', { width: 10, height: 10, fill: H.FACTIONS[f].color }, pat);
+    svgEl('path', { d: 'M-2 2L2 -2M0 10L10 0M8 12L12 8', stroke: '#ffffff', 'stroke-width': 2.6, opacity: .7 }, pat);
+    pats.push(pat);
+  }
 
   const world = svgEl('g', { id: 'world' }, svg);
   svgEl('path', { d: M.land, class: 'landhalo' }, world);
   svgEl('path', { d: M.land, class: 'land' }, world);
   const gRegions = svgEl('g', { 'clip-path': 'url(#landclip)', opacity: .58 }, world);
   const gBorders = svgEl('g', { 'clip-path': 'url(#landclip)' }, world);
+  if (M.lakes) svgEl('path', { d: M.lakes, class: 'lake' }, world);
   svgEl('path', { d: M.rivers, class: 'river' }, world);
   svgEl('path', { d: M.land, class: 'coast' }, world);
   const gRoutes = svgEl('g', null, world);
@@ -156,11 +175,13 @@
     state.W = r.width; state.Hh = r.height;
     svg.setAttribute('viewBox', `0 0 ${state.W} ${state.Hh}`);
     state.s0 = Math.min(state.W / M.w, state.Hh / M.h);
+    // Zoomstufen der Daten beziehen sich auf H.ZREF (falls die Karte später vergrößert wurde)
+    state.zf = H.ZREF ? Math.min(state.W / H.ZREF.w, state.Hh / H.ZREF.h) / state.s0 : 1;
   }
-  const zoomOf = () => state.view.s / state.s0;
+  const zoomOf = () => state.view.s / (state.s0 * state.zf);
   const minScale = () => Math.max(state.W / M.w, state.Hh / M.h);
   function clampView(v) {
-    const s = clamp(v.s, minScale(), state.s0 * 16);
+    const s = clamp(v.s, minScale(), state.s0 * state.zf * MAXZ);
     const hw = state.W / 2 / s, hh = state.Hh / 2 / s;
     const cx = M.w > 2 * hw ? clamp(v.cx, hw, M.w - hw) : M.w / 2;
     const cy = M.h > 2 * hh ? clamp(v.cy, hh, M.h - hh) : M.h / 2;
@@ -168,7 +189,7 @@
   }
   function viewFor(lon, lat, z, ax = 0.5, ay = 0.5) {
     const [x, y] = proj(lon, lat);
-    const s = state.s0 * z;
+    const s = state.s0 * state.zf * z;
     return clampView({ s, cx: x - (ax - 0.5) * state.W / s, cy: y - (ay - 0.5) * state.Hh / s });
   }
   function flyTo(target, ms = 1000) {
@@ -204,7 +225,7 @@
   }
   function zoomAt(sx, sy, factor) {
     const [wx, wy] = toWorld(sx, sy);
-    const s = clamp(state.view.s * factor, minScale(), state.s0 * 16);
+    const s = clamp(state.view.s * factor, minScale(), state.s0 * state.zf * MAXZ);
     state.view = clampView({ s, cx: wx - (sx - state.W / 2) / s, cy: wy - (sy - state.Hh / 2) / s });
     state.anim = null;
     requestRender();
@@ -221,7 +242,7 @@
     const v = state.view;
     const tx = state.W / 2 - v.cx * v.s, ty = state.Hh / 2 - v.cy * v.s;
     world.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${v.s.toFixed(5)})`);
-    pat.setAttribute('patternTransform', `scale(${(1 / v.s).toFixed(5)})`);
+    for (const pat of pats) pat.setAttribute('patternTransform', `scale(${(1 / v.s).toFixed(5)})`);
     const z = zoomOf();
     const boxes = [];
     const fits = (x0, y0, x1, y1) => {
@@ -342,7 +363,7 @@
   function focusEventAt(t) {
     let best = null;
     for (const ev of H.EVENTS) {
-      if (ev.t <= t + 1e-6 && t - ev.t < 1.5) best = ev;
+      if (ev.t <= t + 1e-6 && t - ev.t < (H.HOLD || 1.5)) best = ev;
       if (ev.t > t + 1e-6) break;
     }
     return best;
@@ -361,14 +382,14 @@
       state.factions[id] = f;
       const el = regionEls[id];
       if (f === '-') { el.setAttribute('fill', 'none'); el.setAttribute('stroke', 'none'); }
-      else if (f === 'I') { el.setAttribute('fill', 'url(#hatchI)'); el.setAttribute('stroke', H.FACTIONS.I.color); }
+      else if (H.FACTIONS[f] && H.FACTIONS[f].hatch) { el.setAttribute('fill', `url(#hatch-${f})`); el.setAttribute('stroke', H.FACTIONS[f].color); }
       else { const c = H.FACTIONS[f].color; el.setAttribute('fill', c); el.setAttribute('stroke', c); }
     }
-    const heldTogether = phase.id === 'perser';
+    const merge = phase.merge || null;
     for (const b of borderEls) {
       const fa = state.factions[b.a], fb = state.factions[b.b];
       let ba = BLOC[fa], bb = BLOC[fb];
-      if (heldTogether) { if (['ath', 'spa', 'hel'].includes(ba)) ba = 'hel'; if (['ath', 'spa', 'hel'].includes(bb)) bb = 'hel'; }
+      if (merge) { if (merge.includes(ba)) ba = merge[0]; if (merge.includes(bb)) bb = merge[0]; }
       const front = fa !== '-' && fb !== '-' && ba !== bb;
       if (b.front !== front) { b.el.classList.toggle('front', front); b.front = front; }
     }
@@ -512,7 +533,7 @@
           score += ox * oy * (o[4] || 0.05);
         }
         // Marker darf nicht verdeckt werden
-        if (px > cx - 20 && px < cx + cw + 20 && py > cy - 20 && py < cy + ch + 20) score += 5000;
+        if (px > cx - 20 && px < cx + cw + 20 && py > cy - 20 && py < cy + ch + 20) score += 1e7;
         if (score < bestScore) { bestScore = score; best = [cx, cy]; }
       }
       [x, y] = best;
@@ -544,7 +565,7 @@
     }
     const [px, py] = proj(ev.at[0], ev.at[1]);
     const pts = routePts(ev);
-    let s = state.s0 * ev.z, cx = px, cy = py;
+    let s = state.s0 * state.zf * ev.z, cx = px, cy = py;
     if (pts.length) {
       pts.push([px, py]);
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -555,7 +576,7 @@
       cx = (bx0 + bx1) / 2; cy = (by0 + by1) / 2;
     }
     const ax = (area[0] + area[2]) / 2 / W, ay = (area[1] + area[3]) / 2 / Hh;
-    s = clamp(s, minScale(), state.s0 * 16);
+    s = clamp(s, minScale(), state.s0 * state.zf * MAXZ);
     return clampView({ s, cx: cx - (ax - 0.5) * W / s, cy: cy - (ay - 0.5) * Hh / s });
   }
   function gotoEvent(ev, fly = true) {
@@ -592,17 +613,19 @@
   }
 
   // ---------- Seitenleiste ----------
-  const RULER_GROUPS = ['Perserreich', 'Ionier', 'Sparta', 'Athen', 'Makedonien', 'Syrakus', 'Ägypten'];
-  const GROUP_COLOR = { Perserreich: 'P', Ionier: 'I', Sparta: 'S', Athen: 'A', Makedonien: '-', Syrakus: 'N', 'Ägypten': 'I' };
+  const RULER_GROUPS = (H.RULER_GROUPS || []).map(g => g[0]);
+  const GROUP_COLOR = Object.fromEntries((H.RULER_GROUPS || []).map(g => [g[0], g[1]]));
+  for (const r of H.RULERS) if (!RULER_GROUPS.includes(r[0])) RULER_GROUPS.push(r[0]);
+  const RULER_T = H.RULERS.map(r => [yearToT(r[2]), yearToT(r[3]) + 1]);
   let lastPanelKey = '';
   function updatePanel() {
-    const t = state.t, phase = state.phase, y = bcYear(t);
-    $('pYear').textContent = y + ' v. Chr.';
+    const t = state.t, phase = state.phase, yl = fmtYear(t), y = yl;
+    $('pYear').textContent = yl;
     $('pPhase').textContent = phase.name;
-    $('bubble').textContent = y + ' v. Chr.';
-    $('phasebadge').innerHTML = `<span class="dot" style="background:${phase.color}"></span>${esc(phase.name)}<b>${y} v. Chr.</b>`;
-    $('track').setAttribute('aria-valuenow', y);
-    $('track').setAttribute('aria-valuetext', y + ' vor Christus');
+    $('bubble').textContent = yl;
+    $('phasebadge').innerHTML = `<span class="dot" style="background:${phase.color}"></span>${esc(phase.name)}<b>${yl}</b>`;
+    $('track').setAttribute('aria-valuenow', Math.round(t));
+    $('track').setAttribute('aria-valuetext', yl.replace('v. Chr.', 'vor Christus').replace('n. Chr.', 'nach Christus'));
     const presentList = FORDER.filter(f => state.present.has(f));
     const key = phase.id + '|' + presentList.join(',') + '|' + y;
     if (key === lastPanelKey) return;
@@ -611,19 +634,19 @@
       const F = H.FACTIONS[f];
       const name = (phase.legend && phase.legend[f]) || F.name;
       return `<li><span class="sw${F.hatch ? ' hatch' : ''}" style="background-color:${F.color}"></span><span>${esc(name)}</span></li>`;
-    }).join('') + `<li><span class="sw" style="background:#f1e7cf"></span><span>Andere Völker (nicht beteiligt)</span></li>`;
+    }).join('') + `<li><span class="sw" style="background:#f1e7cf"></span><span>${esc(H.OTHER_LABEL || 'Andere Völker (nicht beteiligt)')}</span></li>`;
     $('minilegend').innerHTML = presentList.map(f => `<span><i style="background:${H.FACTIONS[f].color}"></i>${esc(H.FACTIONS[f].short || H.FACTIONS[f].name)}</span>`).join('');
     // Herrscher
     let html = '';
     for (const g of RULER_GROUPS) {
-      const list = H.RULERS.filter(r => r[0] === g && r[2] >= y && r[3] <= y);
+      const list = H.RULERS.filter((r, i) => r[0] === g && t >= RULER_T[i][0] - 1e-6 && t < RULER_T[i][1]);
       if (!list.length) continue;
       const gc = GROUP_COLOR[g] && H.FACTIONS[GROUP_COLOR[g]] ? H.FACTIONS[GROUP_COLOR[g]].color : '#8b7b5a';
       html += `<div class="rgroup"><div class="gname"><span class="sw" style="width:12px;height:12px;border-radius:50%;background:${gc}"></span>${esc(g)}</div>`;
       if (H.RULER_NOTES[g]) html += `<div class="gnote">${esc(H.RULER_NOTES[g])}</div>`;
       for (const r of list) {
         const c = r[4] !== '-' && H.FACTIONS[r[4]] ? H.FACTIONS[r[4]].color : '#8b7b5a';
-        html += `<div class="ruler" style="--c:${c}"><span class="rn">${esc(r[1])}</span><span class="rr">${esc(r[5])}, ${r[2]}–${r[3]}</span></div>`;
+        html += `<div class="ruler" style="--c:${c}"><span class="rn">${esc(r[1])}</span><span class="rr">${esc(r[5])}, ${r[2] === r[3] ? fmtDataYear(r[2]) : fmtDataYear(r[2]) + '–' + fmtDataYear(r[3])}</span></div>`;
       }
       html += '</div>';
     }
@@ -648,7 +671,7 @@
   const xOfT = t => (t - state.range.from) / (state.range.to - state.range.from);
   const tOfX = f => state.range.from + f * (state.range.to - state.range.from);
   function buildRanges() {
-    const all = [{ id: 'all', name: 'Alles 500–404', color: '#2a2318', from: H.START, to: H.END }].concat(H.PHASES.map(p => ({
+    const all = [{ id: 'all', name: 'Alles ' + (H.ALL_LABEL || ''), color: '#2a2318', from: H.START, to: H.END }].concat(H.PHASES.map(p => ({
       id: p.id, name: p.name, color: p.color, from: p.from, to: p.to
     })));
     $('ranges').innerHTML = all.map(r => `<button class="rchip" role="tab" data-id="${r.id}" aria-selected="${r.id === state.range.id}"><span class="dot" style="background:${r.color}"></span>${esc(r.name)}</button>`).join('');
@@ -660,7 +683,7 @@
       state.range = { id: r.id, from: r.from, to: r.to };
       [...$('ranges').children].forEach(c => c.setAttribute('aria-selected', c.dataset.id === r.id));
       buildTimeline();
-      if (r.id === 'all') { setTime(H.START); flyTo(viewFor(28, 38.6, 1), 900); }
+      if (r.id === 'all') { setTime(H.START); flyTo(viewFor(H.VIEW[0], H.VIEW[1], H.VIEW[2]), 900); }
       else {
         const ph = PHASE_BY_ID[r.id];
         const first = H.EVENTS.find(e => e.t >= r.from);
@@ -678,15 +701,26 @@
     }).join('');
     const span = to - from;
     const w = track.clientWidth || 600;
-    let step = span > 60 ? 10 : span > 25 ? 5 : span > 10 ? 2 : 1;
-    if (w / (span / step) < 34) step *= 2;
+    const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    const labelW = mixedEra ? 52 : 38;
+    let step = steps.find(st => w / (span / st) >= labelW) || 1000;
     const ticks = [];
-    const firstYear = Math.ceil(-to);
-    for (let y = Math.floor(-from); y >= firstYear; y--) {
-      if (y % step !== 0) continue;
-      const t = -y;
-      if (t < from - 1e-6 || t > to + 1e-6) continue;
-      ticks.push(`<span class="tick" style="left:${xOfT(t) * 100}%">${y}</span>`);
+    const mixed = from < 0 && to > 0;
+    const lab = (y, bc) => mixed ? y + (bc ? ' v.' : ' n.') : String(y);
+    // Jahre v. Chr.
+    if (from < 0) {
+      for (let y = Math.ceil(-Math.min(to, -1e-9) / step) * step; y <= -from + 1e-9; y += step) {
+        if (y <= 0) continue;
+        const t = -y;
+        if (t >= from - 1e-6 && t <= to + 1e-6) ticks.push(`<span class="tick" style="left:${xOfT(t) * 100}%">${lab(y, true)}</span>`);
+      }
+    }
+    // Jahre n. Chr.
+    if (to > 0) {
+      for (let y = Math.max(step, Math.ceil((Math.max(from, 0) + 1) / step) * step); y - 1 <= to + 1e-9; y += step) {
+        const t = y - 1;
+        if (t >= from - 1e-6) ticks.push(`<span class="tick" style="left:${xOfT(t) * 100}%">${lab(y, false)}</span>`);
+      }
     }
     $('ticks').innerHTML = ticks.join('');
     $('evmarks').innerHTML = eventsInRange().map(e => `<button class="evm${e.key ? ' key' : ''}${saved.seen[e.id] ? ' seen' : ''}" data-id="${e.id}" style="left:${xOfT(e.t) * 100}%;border-color:${PHASE_BY_ID[e.c].color}" aria-label="${esc(e.title)}, ${esc(e.date)}"></button>`).join('');
@@ -834,7 +868,7 @@
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
     stopSpeak();
-    const parts = text.replace(/v\. Chr\./g, 'vor Christus').replace(/ca\./g, 'circa').replace(/u\. a\./g, 'unter anderem')
+    const parts = text.replace(/v\. Chr\./g, 'vor Christus').replace(/n\. Chr\./g, 'nach Christus').replace(/ca\./g, 'circa').replace(/u\. a\./g, 'unter anderem')
       .match(/[^.!?:]+[.!?:]*/g) || [text];
     speaking = true;
     setSpeakBtn();
@@ -924,7 +958,7 @@
   }, { passive: false });
   $('zIn').onclick = () => zoomAt(state.W / 2, state.Hh / 2, 1.6);
   $('zOut').onclick = () => zoomAt(state.W / 2, state.Hh / 2, 1 / 1.6);
-  $('zHome').onclick = () => flyTo(viewFor(28, 38.6, 1), 800);
+  $('zHome').onclick = () => flyTo(viewFor(H.VIEW[0], H.VIEW[1], H.VIEW[2]), 800);
 
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea')) return;
@@ -963,7 +997,7 @@
     const ov = H.OVERVIEW[id];
     const tabs = H.PHASES.map(p => `<button class="rchip" data-ov="${p.id}" aria-selected="${p.id === id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('');
     const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
-    const chain = H.EVENTS.filter(e => e.c === id && e.key).map(e => `<span>${bcYear(e.t)}: ${esc(e.title)}</span>`).join('<span style="border:none;background:none;padding:0">→</span>');
+    const chain = H.EVENTS.filter(e => e.c === id && e.key).map(e => `<span>${shortYear(e.t)}: ${esc(e.title)}</span>`).join('<span style="border:none;background:none;padding:0">→</span>');
     openModal(ov.title, `
       <div class="tabs">${tabs}</div>
       <div class="ovgrid">
@@ -1064,7 +1098,7 @@
       const mr = $('mapwrap').getBoundingClientRect();
       const bottom = Math.min(state.Hh, qbar.getBoundingClientRect().top - mr.top) - 30;
       const area = [40, 40, state.W - 40, Math.max(bottom, 160)];
-      const s = Math.min((area[2] - area[0]) / Math.max(maxx - minx, 1), (area[3] - area[1]) / Math.max(maxy - miny, 1), state.s0 * 9);
+      const s = Math.min((area[2] - area[0]) / Math.max(maxx - minx, 1), (area[3] - area[1]) / Math.max(maxy - miny, 1), state.s0 * state.zf * 9);
       const ax = (area[0] + area[2]) / 2, ay = (area[1] + area[3]) / 2;
       flyTo({ s, cx: (minx + maxx) / 2 - (ax - state.W / 2) / s, cy: (miny + maxy) / 2 - (ay - state.Hh / 2) / s }, 900);
     }
@@ -1143,7 +1177,7 @@
   }
   window.addEventListener('resize', onResize);
   measure();
-  state.view = viewFor(narrow() ? 25.5 : 28, 38.6, 1.2);
+  state.view = viewFor(narrow() && H.VIEW_MOBILE ? H.VIEW_MOBILE[0] : H.VIEW[0], narrow() && H.VIEW_MOBILE ? H.VIEW_MOBILE[1] : H.VIEW[1], H.VIEW[2]);
   buildRanges();
   buildTimeline();
   updateProgress();
@@ -1152,6 +1186,7 @@
   // Für Tests und Lehrkräfte: #jahr=480 oder #ereignis=salamis480 in der Adresse
   const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.get('ereignis') && EV_BY_ID[hp.get('ereignis')]) gotoEvent(EV_BY_ID[hp.get('ereignis')], true);
-  else if (hp.get('jahr')) { setTime(-(+hp.get('jahr')) + 0.5); const ev = state.focusId && EV_BY_ID[state.focusId]; if (ev) flyTo(cameraForEvent(ev), 1000); }
+  else if (hp.get('abschnitt') && PHASE_BY_ID[hp.get('abschnitt')]) { const chip = document.querySelector(`.rchip[data-id="${hp.get('abschnitt')}"]`); if (chip) chip.click(); }
+  else if (hp.get('jahr')) { const m = /^(-?\d+)\s*(v|n)?/.exec(hp.get('jahr')) || [0, 0]; const yy = Math.abs(+m[1]); setTime((m[2] === 'n' ? yy - 1 : -yy) + 0.5); const ev = state.focusId && EV_BY_ID[state.focusId]; if (ev) flyTo(cameraForEvent(ev), 1000); }
   window.HELLAS = { state, setTime, gotoEvent, flyTo, viewFor, startQuiz };
 })();

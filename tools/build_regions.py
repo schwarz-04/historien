@@ -2,14 +2,16 @@
 """Berechnet aus den Saatpunkten in regions.py Voronoi-Zellen (Halbebenen-Schnitt),
 fasst sie zu Regionen zusammen und schreibt regions-data.js.
 Die Zellen werden in der App mit der Landmaske beschnitten (SVG clipPath)."""
-import math, json, sys
+import math, json, sys, importlib
+# Aufruf: build_regions.py TOOLS-ORDNER AUSGABE MODUL LON0 LON1 LAT0 LAT1 PHI
 sys.path.insert(0, sys.argv[1])
-from regions import REGIONS
-
-LON0, LAT1, K = 11.0, 46.0, 40.0
-CX = K * math.cos(math.radians(38))
-W, H = 35 * CX, 16.5 * K
 OUT = sys.argv[2]
+REGIONS = importlib.import_module(sys.argv[3] if len(sys.argv) > 3 else "regions").REGIONS
+A = [float(v) for v in sys.argv[4:]] or [11.0, 46.0, 29.5, 46.0, 38.0]
+LON0, LON1, LAT0, LAT1, PHI = A
+K = 40.0
+CX = K * math.cos(math.radians(PHI))
+W, H = (LON1 - LON0) * CX, (LAT1 - LAT0) * K
 
 
 def proj(lon, lat):
@@ -19,6 +21,8 @@ def proj(lon, lat):
 seeds = []  # (x, y, region)
 for rid, pts in REGIONS.items():
     for lon, lat in pts:
+        if not (LON0 - 8 <= lon <= LON1 + 8 and LAT0 - 6 <= lat <= LAT1 + 6):
+            continue
         x, y = proj(lon, lat)
         seeds.append((x, y, rid))
 
@@ -63,6 +67,8 @@ for i, (x, y, r) in enumerate(seeds):
         mx, my = (x + sx) / 2, (y + sy) / 2
         # schneller Abbruch: Zelle liegt komplett diesseits
         c = nx * mx + ny * my
+        if not poly:
+            break
         if all(nx * p[0] + ny * p[1] <= c for p, _ in poly):
             # alle weiteren Saatpunkte sind noch weiter weg -> prüfen ob Zelle in Kreis
             rmax = max(math.hypot(p[0] - x, p[1] - y) for p, _ in poly)
@@ -82,6 +88,8 @@ region_paths = {}
 borders = {}
 for i, poly in enumerate(cells):
     rid = seeds[i][2]
+    if len(poly) < 3:
+        continue
     d = "M" + "L".join(f(p[0]) + " " + f(p[1]) for p, _ in poly) + "Z"
     region_paths.setdefault(rid, []).append(d)
     for k, (p, L) in enumerate(poly):

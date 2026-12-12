@@ -1,52 +1,57 @@
-# Hellas im Krieg 🏛️
+# Historien 🗺️
 
-Interaktive Geschichtskarte (Web-App) zu den Kriegen der Griechen von 500 bis 404 v. Chr.:
-
-- **Ionischer Aufstand** (499–494 v. Chr.)
-- **Perserkriege** (492–479 v. Chr.)
-- **Zwischen den Kriegen** (478–435 v. Chr., Attischer Seebund und Aufstieg Athens)
-- **Peloponnesischer Krieg** (431–404 v. Chr.)
+Interaktive Geschichtskarten für die Schule: ein Menü mit Epochen, zu jeder Epoche eine Karte mit Zeitstrahl, farbigen Machtverhältnissen, Ereignistexten am richtigen Ort, Herrschern, Feldzügen, Überblick und Quiz.
 
 **Online:** https://schwarz-04.github.io/historien/
 
-**Starten:** `index.html` öffnen oder über GitHub Pages ausliefern. Es wird kein Server und kein Build-Schritt gebraucht.
+## Epochen
 
-## Was die App kann
+| Epoche | Zeitraum | Abschnitte |
+|---|---|---|
+| 📜 Das Alte Testament | ca. 1850–400 v. Chr. | Erzväter · Ägypten und Auszug · Richterzeit · Königreich · Israel und Juda · Exil und Rückkehr |
+| 🏛️ Hellas im Krieg | 560–404 v. Chr. | Aufstieg Persiens · Ionischer Aufstand · Perserkriege · Zwischen den Kriegen · Peloponnesischer Krieg |
+| ⚔️ Alexander der Große | 359–301 v. Chr. | Aufstieg Makedoniens · Sieg über Persien · Zug nach Osten · Rückkehr und Tod · Diadochen |
+| 🦅 Das Römische Reich | 753 v. Chr.–476 n. Chr. | Königszeit · Republik · Kaiserzeit |
+| ✝️ Das Neue Testament | ca. 7 v. Chr.–100 n. Chr. | Geburt und Kindheit · Wirken Jesu · Die ersten Christen · Reisen des Paulus · Rom und Ausblick |
 
-- **Karte** der östlichen Mittelmeerwelt (Griechenland, Ägäis, Kleinasien, Sizilien, Perserreich) mit Zoom und Verschieben (Maus, Mausrad, Finger)
-- **Konfliktparteien in Farbe** mit Legende: Athen und seine Verbündeten, Sparta und seine Verbündeten, Hellenenbund, Perserreich und unterworfene Gebiete, Aufständische (schraffiert), Neutrale. Die Legende passt sich dem Zeitabschnitt an
-- **Zeitstrahl** unten: Regler ziehen, Ereignis-Punkte antippen, ⏮ ⏭ springen von Ereignis zu Ereignis, Abschnitte (Ionischer Aufstand, Perserkriege …) zoomen den Zeitstrahl. Die Karte zeigt zu jedem Zeitpunkt die richtigen Machtverhältnisse
-- **69 Ereignisse** mit kurzem Text direkt am Ort auf der Karte: Auslöser, Schlachten, Verträge, Aufstände. Bei Schlachten stehen beide Seiten, die Anführer, die **geschätzten Truppenstärken**, das Ergebnis und die Folge
-- **Feldzüge und Flottenwege** als animierte Pfeile (z. B. Xerxes 480, Sizilische Expedition 415, Brasidas 424)
-- **Herrscher und Anführer** zum gewählten Jahr: Großkönige und Satrapen Persiens, die zwei Könige Spartas, führende Politiker Athens, Könige Makedoniens, Tyrannen von Syrakus
-- **Namen der Mächte und Völker** (Perserreich, Thraker, Skythen, Makedonien, Illyrer, Italiker …), Landschaften (Attika, Boiotien, Ionien …), Meere und rund 70 Städte
-- **Geführte Tour** (▶): fährt die Ereignisse nacheinander ab, auf Wunsch mit Vorlesen
-- **Überblick** (📖) zu jedem Konflikt: Ursachen, Verlauf, Folgen, Merksatz und Ereigniskette
-- **Quiz** (❓) mit Auswahlfragen, Jahreszahl-Fragen und „Wo liegt …?“-Fragen, die auf der Karte beantwortet werden. Sterne pro Abschnitt
-- **Fortschritt**: entdeckte Ereignisse und Quiz-Sterne werden im Browser gespeichert (localStorage)
-- **Vorlesen** (🔊) jeder Ereigniskarte mit der deutschen Stimme des Geräts
+## Was jede Karte kann
+
+- **Konfliktparteien und Reiche in Farbe** mit Legende, die sich dem Zeitabschnitt anpasst (schraffiert = Aufstand)
+- **Zeitstrahl**: Regler ziehen, Ereignis-Punkte antippen, ⏮ ⏭ springen, Abschnitte zoomen den Zeitstrahl
+- **Ereigniskarten** direkt am Ort: Text, beide Seiten mit Anführern und (geschätzten) Truppenstärken, Ergebnis, Folge
+- **Feldzüge, Reisen und Flottenwege** als animierte Linien
+- **Herrscher und Anführer** zum gewählten Jahr
+- **Geführte Tour** (▶), auf Wunsch mit Vorlesen
+- **Überblick** (📖): Ursachen, Verlauf, Folgen, Merksatz
+- **Quiz** (❓) mit Auswahl-, Jahres- und „Wo liegt …?“-Fragen auf der Karte
+- **Fortschritt** (entdeckte Ereignisse, Quiz-Sterne) bleibt im Browser gespeichert
 
 Tastatur: ← → nächstes/voriges Ereignis, Umschalt + ← → ein Jahr, Leertaste Tour, + − Zoom.
 
-Direktlinks für den Unterricht: `index.html#ereignis=salamis480` oder `index.html#jahr=431`. Die Ereignis-IDs stehen in `history.js`.
+Direktlinks: `karte.html?e=rom#ereignis=cannae216`, `karte.html?e=griechen#jahr=480`, `karte.html?e=nt#abschnitt=paulus`. Alte Links auf die Griechenland-Karte (`…/historien/#ereignis=…`) werden weitergeleitet.
 
 ## Dateien
 
-- `index.html`, `style.css`, `app.js`: die App
-- `history.js`: alle Geschichtsdaten (Parteien, wem welche Region wann gehört, Ereignisse, Feldzüge, Herrscher, Überblick, Quiz). Neue Ereignisse hier im gleichen Format ergänzen
-- `map-data.js`: Küsten und Flüsse (Natural Earth 1:10m, gemeinfrei), erzeugt mit `tools/build_map.py`
-- `regions-data.js`: Landschaften als Flächen, erzeugt mit `tools/build_regions.py` aus den Saatpunkten in `tools/regions.py`
+- `index.html`: Menü mit Zeitleiste und Kacheln
+- `karte.html`, `app.js`, `style.css`: die Karten-App (für alle Epochen gleich)
+- `epochen/epochen.js`: Liste der Epochen für das Menü
+- `epochen/<id>/history.js`: alle Inhalte einer Epoche (Parteien, Regionen über die Zeit, Ereignisse, Feldzüge, Herrscher, Überblick, Quiz)
+- `epochen/<id>/map-data.js`, `regions-data.js`: Kartendaten, erzeugt mit den Skripten in `tools/`
 
-Karten neu erzeugen (nur nötig, wenn Regionen geändert werden):
+Neue Epoche anlegen: Ordner unter `epochen/` mit den drei Dateien anlegen und in `epochen/epochen.js` eintragen.
+
+Kartendaten erzeugen (Natural Earth 1:10m, gemeinfrei):
 
 ```
-python3 tools/build_map.py <ordner-mit-natural-earth-geojson> map-data.js
-python3 tools/build_regions.py tools regions-data.js
+python3 tools/build_map.py <natural-earth-geojson> epochen/rom/map-data.js -10.5 46 23.5 57 42 0.3
+python3 tools/build_regions.py tools epochen/rom/regions-data.js regions_welt -10.5 46 23.5 57 42
 ```
 
-## Hinweise zu den Daten
+Ausschnitte: Hellas `11 56 23.5 48.5 36 0.24` (Regionen: `regions_griechen`), Alexander `18 78.5 22 46 35 0.32`, Altes Testament `24 54 23.5 41.5 32 0.22`, Neues Testament `11 46 29 46 37 0.2` (Regionen jeweils `regions_welt`).
 
-Grenzen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen (vor allem Herodot und Thukydides) und sind teils stark übertrieben. Wo es sinnvoll ist, stehen heutige Schätzungen dabei. Umstrittene Punkte (z. B. der Kalliasfrieden) sind im Text als umstritten gekennzeichnet.
+## Hinweise zu den Inhalten
+
+Grenzen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen und sind oft übertrieben; wo möglich stehen heutige Schätzungen dabei. Bei den biblischen Epochen wird zwischen der Erzählung der Bibel und dem, was Geschichtsforschung und Archäologie sagen, unterschieden. Frühe Jahreszahlen sind unsicher und als „ca.“ gekennzeichnet.
 
 ## Datenschutz
 

@@ -27,6 +27,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--paper2); border-bottom: 1px solid var(--line); gap: 10px; z-index: 5;
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.back:hover { background: #f7f0e2; }
 .logo { font-size: 26px; }
 .brand h1 { font-family: 'Cinzel', Georgia, serif; font-size: 20px; margin: 0; letter-spacing: .04em; line-height: 1.1; }
 .brand .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -51,6 +53,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .land { fill: #f1e7cf; }
 .landhalo { fill: none; stroke: #e6f0f2; stroke-width: 7px; stroke-linejoin: round; opacity: .9; vector-effect: non-scaling-stroke; }
 .coast { fill: none; stroke: #8f7f5c; stroke-width: .8px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lake { fill: #bcd6e2; stroke: #8f7f5c; stroke-width: .7px; vector-effect: non-scaling-stroke; }
 .river { fill: none; stroke: #79a6bf; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: .85; }
 .region { transition: fill .7s ease, fill-opacity .7s ease; stroke-width: .8px; vector-effect: non-scaling-stroke; }
 .rborder { fill: none; stroke: #5d4f36; stroke-width: .6px; stroke-dasharray: 2 3; opacity: .35; vector-effect: non-scaling-stroke; }
@@ -121,7 +124,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overscroll-behavior: contain;
 }
 .card[hidden] { display: none; }
-.card .meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+.card .meta { display: flex; align-items: center; gap: 8px; padding-right: 30px; font-size: 12.5px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
 .card .meta .kind { font-size: 18px; }
 .card h3 { margin: 4px 0 6px; font-size: 19px; line-height: 1.25; }
 .card p { margin: 0 0 8px; }
@@ -278,6 +281,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 640px) {
   :root { --tl-h: 112px; --top-h: 52px; }
   .brand .sub { display: none; }
+  .back .bl { display: none; }
+  .back { padding: 6px 10px; }
   .brand h1 { font-size: 17px; }
   .logo { font-size: 22px; }
   .btn .bl { display: none; }
@@ -295,7 +300,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .ovgrid { grid-template-columns: 1fr; }
   .qopts { grid-template-columns: 1fr; }
   .qq { font-size: 16px; }
-  .tick:nth-child(even) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .route.sea, .route.landr, .pin.focus .pulse { animation: none; }

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Historien – Geschichte auf der Karte</title>
+<meta name="description" content="Interaktive Geschichtskarte mit Zeitstrahl, Herrschern, Ereignissen und Quiz.">
+<meta name="theme-color" content="#f4ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Historien">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <a class="back" href="index.html" title="Zurück zur Auswahl der Epochen"><span aria-hidden="true">←</span><span class="bl">Epochen</span></a>
+      <span class="logo" id="logo" aria-hidden="true">🏛️</span>
+      <div>
+        <h1 id="title">Historien</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnOverview" title="Ursachen, Verlauf und Folgen"><span aria-hidden="true">📖</span><span class="bl">Überblick</span></button>
+      <button class="btn" id="btnQuiz" title="Teste dein Wissen"><span aria-hidden="true">❓</span><span class="bl">Quiz</span></button>
+      <button class="btn" id="btnPanel" title="Legende und Herrscher"><span aria-hidden="true">☰</span><span class="bl">Legende</span></button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-label="Karte der östlichen Mittelmeerwelt"></svg>
+      <div class="phasebadge" id="phasebadge"></div>
+      <div class="minilegend" id="minilegend" aria-hidden="true"></div>
+      <div class="zoomctl">
+        <button class="zbtn" id="zIn" aria-label="Hineinzoomen">+</button>
+        <button class="zbtn" id="zOut" aria-label="Herauszoomen">−</button>
+        <button class="zbtn" id="zHome" aria-label="Ganze Karte">⌂</button>
+      </div>
+      <div class="card" id="card" role="dialog" aria-live="polite" hidden></div>
+      <svg class="leader" id="leader" aria-hidden="true"><line id="leaderLine"/></svg>
+      <div class="hint" id="hint">Ziehe den Regler durch die Zeit oder starte mit ▶ die Tour.</div>
+    </div>
+    <aside class="panel" id="panel" aria-label="Legende und Herrscher">
+      <div class="panelhead">
+        <div>
+          <div class="pyear" id="pYear">500 v. Chr.</div>
+          <div class="pphase" id="pPhase"></div>
+        </div>
+        <button class="iconbtn closepanel" id="closePanel" aria-label="Schließen">✕</button>
+      </div>
+      <section>
+        <h2>Konfliktparteien</h2>
+        <ul class="legend" id="legend"></ul>
+      </section>
+      <section id="secRulers">
+        <h2>Herrscher und Anführer</h2>
+        <div id="rulers"></div>
+      </section>
+      <section>
+        <h2>Zeichen auf der Karte</h2>
+        <ul class="symbols" id="symbols"></ul>
+      </section>
+      <section>
+        <h2>Einstellungen</h2>
+        <label class="opt"><input type="checkbox" id="optSpeak"> In der Tour automatisch vorlesen</label>
+      </section>
+      <section>
+        <h2>Dein Fortschritt</h2>
+        <div id="progress"></div>
+      </section>
+      <p class="credits">Karte: Natural Earth (gemeinfrei). Grenzen und Zahlen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen (vor allem Herodot und Thukydides) und sind oft übertrieben; wo möglich stehen heutige Schätzungen dabei.</p>
+    </aside>
+  </div>
+
+  <footer class="timeline" id="timeline">
+    <div class="tlrow">
+      <div class="ranges" id="ranges" role="tablist" aria-label="Zeitabschnitt wählen"></div>
+    </div>
+    <div class="tlrow main">
+      <div class="tlbtns">
+        <button class="tbtn" id="prevEv" aria-label="Vorheriges Ereignis">⏮</button>
+        <button class="tbtn play" id="play" aria-label="Geführte Tour abspielen">▶</button>
+        <button class="tbtn" id="nextEv" aria-label="Nächstes Ereignis">⏭</button>
+      </div>
+      <div class="track" id="track" tabindex="0" role="slider" aria-label="Zeitpunkt" aria-valuemin="500" aria-valuemax="404">
+        <div class="bands" id="bands"></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="evmarks" id="evmarks"></div>
+        <div class="handle" id="handle"><div class="bubble" id="bubble">500 v. Chr.</div></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheethead">
+      <h2 id="modalTitle"></h2>
+      <button class="iconbtn" id="modalClose" aria-label="Schließen">✕</button>
+    </div>
+    <div class="sheetbody" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="quizbar" id="quizbar" hidden></div>
+
+<noscript><p style="padding:20px">Bitte JavaScript aktivieren, um die Karte zu benutzen.</p></noscript>
+<script src="epochen/epochen.js?v=3"></script>
+<script>
+  // Lädt die Daten der gewählten Epoche (karte.html?e=rom) und startet dann die Karte.
+  (function () {
+    var id = new URLSearchParams(location.search).get('e') || 'griechen';
+    var ep = (window.EPOCHEN || []).filter(function (x) { return x.id === id; })[0];
+    if (!ep) { location.replace('index.html'); return; }
+    var files = ['epochen/' + id + '/map-data.js', 'epochen/' + id + '/regions-data.js', 'epochen/' + id + '/history.js', 'app.js'];
+    (function next(i) {
+      if (i >= files.length) return;
+      var s = document.createElement('script');
+      s.src = files[i] + '?v=' + (ep.v || 2);
+      s.onload = function () { next(i + 1); };
+      s.onerror = function () { document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Die Daten dieser Epoche konnten nicht geladen werden. <a href="index.html">Zurück zur Auswahl</a></p>'; };
+      document.body.appendChild(s);
+    })(0);
+  })();
+</script>
+</body>
+</html>

@@ -3,116 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hellas im Krieg – Interaktive Karte 500–404 v. Chr.</title>
-<meta name="description" content="Interaktive Geschichtskarte: Ionischer Aufstand, Perserkriege und Peloponnesischer Krieg mit Zeitstrahl, Herrschern, Ereignissen und Quiz.">
+<title>Historien – Geschichte auf der Karte</title>
+<meta name="description" content="Interaktive Geschichtskarten: Altes Testament, Griechen und Perser, Alexander der Große, Römisches Reich, Neues Testament.">
 <meta name="theme-color" content="#f4ecdc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hellas-Karte">
+<meta name="apple-mobile-web-app-title" content="Historien">
+<script>
+  // Alte Links auf die Griechenland-Karte (…/historien/#ereignis=salamis480) weiterleiten
+  if (/(^|[#&])(ereignis|jahr)=/.test(location.hash.slice(1))) location.replace('karte.html?e=griechen' + location.hash);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<style>
+  :root { --paper: #f4ecdc; --paper2: #fbf7ee; --ink: #2a2318; --muted: #6d604b; --line: #d9ccb0; --shadow: 0 10px 30px rgba(52, 38, 14, .14), 0 2px 6px rgba(52, 38, 14, .1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Lexend', 'Segoe UI', system-ui, sans-serif; line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  header .logo { font-size: 44px; }
+  h1 { font-family: 'Cinzel', Georgia, serif; font-size: 34px; margin: 0; letter-spacing: .05em; line-height: 1.1; }
+  .lead { margin: 2px 0 0; color: var(--muted); font-size: 16px; }
+
+  .tl { background: var(--paper2); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 12px; margin: 10px 0 26px; box-shadow: var(--shadow); }
+  .tl h2, .grid-title { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .tlbox { position: relative; height: 150px; }
+  .tlaxis { position: absolute; left: 0; right: 0; bottom: 22px; height: 2px; background: #c9b991; }
+  .tltick { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .tltick::before { content: ''; position: absolute; left: 50%; bottom: 18px; width: 1px; height: 8px; background: #b5a685; }
+  .tlbar { position: absolute; height: 26px; border-radius: 8px; color: #fff; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; padding: 0 8px; text-decoration: none; white-space: nowrap; min-width: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); transition: transform .15s; }
+  .tlbar:hover { transform: translateY(-2px); }
+  .tlbar span { overflow: visible; }
+  .tlbar.out span { position: absolute; left: calc(100% + 6px); color: var(--ink); }
+  .tlbar.outl span { position: absolute; right: calc(100% + 6px); color: var(--ink); }
+  .chr { position: absolute; top: 0; bottom: 22px; width: 0; border-left: 2px dashed #b9a77f; }
+  .chr span { position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .tile { background: var(--paper2); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(52, 38, 14, .2); }
+  .tile .band { height: 8px; }
+  .tile .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .tile .head { display: flex; gap: 12px; align-items: center; }
+  .tile .icon { font-size: 34px; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .tile h3 { margin: 0; font-size: 20px; line-height: 1.2; }
+  .tile .range { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+  .tile p { margin: 0; font-size: 14.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12.5px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; text-decoration: none; color: var(--ink); }
+  .chip:hover { background: #f4ecdc; }
+  .prog { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .bar { height: 8px; background: #ebe1cb; border-radius: 99px; overflow: hidden; flex: 1; }
+  .bar div { height: 100%; background: linear-gradient(90deg, #d9a521, #e7bf55); }
+  .stars { color: #b8860b; letter-spacing: 1px; white-space: nowrap; }
+  .open { margin-top: auto; display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; color: #fff; font-weight: 600; border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+  .open:hover { filter: brightness(1.08); }
+  footer { margin-top: 34px; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .wrap { padding-top: 18px; }
+    h1 { font-size: 26px; }
+    header .logo { font-size: 36px; }
+    .lead { font-size: 14px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
-<div id="app">
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">🏛️</span>
-      <div>
-        <h1>Hellas im Krieg</h1>
-        <div class="sub">500–404 v. Chr. · Griechen, Perser, Athen und Sparta</div>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn" id="btnOverview" title="Ursachen, Verlauf und Folgen"><span aria-hidden="true">📖</span><span class="bl">Überblick</span></button>
-      <button class="btn" id="btnQuiz" title="Teste dein Wissen"><span aria-hidden="true">❓</span><span class="bl">Quiz</span></button>
-      <button class="btn" id="btnPanel" title="Legende und Herrscher"><span aria-hidden="true">☰</span><span class="bl">Legende</span></button>
+<div class="wrap">
+  <header>
+    <span class="logo" aria-hidden="true">🗺️</span>
+    <div>
+      <h1>Historien</h1>
+      <p class="lead">Geschichte entdecken – auf der Karte und im Zeitstrahl. Wähle eine Epoche.</p>
     </div>
   </header>
 
-  <div class="stage">
-    <div class="mapwrap" id="mapwrap">
-      <svg id="map" role="img" aria-label="Karte der östlichen Mittelmeerwelt"></svg>
-      <div class="phasebadge" id="phasebadge"></div>
-      <div class="minilegend" id="minilegend" aria-hidden="true"></div>
-      <div class="zoomctl">
-        <button class="zbtn" id="zIn" aria-label="Hineinzoomen">+</button>
-        <button class="zbtn" id="zOut" aria-label="Herauszoomen">−</button>
-        <button class="zbtn" id="zHome" aria-label="Ganze Karte">⌂</button>
-      </div>
-      <div class="card" id="card" role="dialog" aria-live="polite" hidden></div>
-      <svg class="leader" id="leader" aria-hidden="true"><line id="leaderLine"/></svg>
-      <div class="hint" id="hint">Ziehe den Regler durch die Zeit oder starte mit ▶ die Tour.</div>
-    </div>
-    <aside class="panel" id="panel" aria-label="Legende und Herrscher">
-      <div class="panelhead">
-        <div>
-          <div class="pyear" id="pYear">500 v. Chr.</div>
-          <div class="pphase" id="pPhase"></div>
-        </div>
-        <button class="iconbtn closepanel" id="closePanel" aria-label="Schließen">✕</button>
-      </div>
-      <section>
-        <h2>Konfliktparteien</h2>
-        <ul class="legend" id="legend"></ul>
-      </section>
-      <section id="secRulers">
-        <h2>Herrscher und Anführer</h2>
-        <div id="rulers"></div>
-      </section>
-      <section>
-        <h2>Zeichen auf der Karte</h2>
-        <ul class="symbols" id="symbols"></ul>
-      </section>
-      <section>
-        <h2>Einstellungen</h2>
-        <label class="opt"><input type="checkbox" id="optSpeak"> In der Tour automatisch vorlesen</label>
-      </section>
-      <section>
-        <h2>Dein Fortschritt</h2>
-        <div id="progress"></div>
-      </section>
-      <p class="credits">Karte: Natural Earth (gemeinfrei). Grenzen und Zahlen sind vereinfacht. Viele Zahlen stammen aus antiken Quellen (vor allem Herodot und Thukydides) und sind oft übertrieben; wo möglich stehen heutige Schätzungen dabei.</p>
-    </aside>
-  </div>
+  <section class="tl" aria-label="Zeitleiste der Epochen">
+    <h2>Zeitleiste</h2>
+    <div class="tlbox" id="tlbox"></div>
+  </section>
 
-  <footer class="timeline" id="timeline">
-    <div class="tlrow">
-      <div class="ranges" id="ranges" role="tablist" aria-label="Zeitabschnitt wählen"></div>
-    </div>
-    <div class="tlrow main">
-      <div class="tlbtns">
-        <button class="tbtn" id="prevEv" aria-label="Vorheriges Ereignis">⏮</button>
-        <button class="tbtn play" id="play" aria-label="Geführte Tour abspielen">▶</button>
-        <button class="tbtn" id="nextEv" aria-label="Nächstes Ereignis">⏭</button>
-      </div>
-      <div class="track" id="track" tabindex="0" role="slider" aria-label="Zeitpunkt" aria-valuemin="500" aria-valuemax="404">
-        <div class="bands" id="bands"></div>
-        <div class="ticks" id="ticks"></div>
-        <div class="evmarks" id="evmarks"></div>
-        <div class="handle" id="handle"><div class="bubble" id="bubble">500 v. Chr.</div></div>
-      </div>
-    </div>
+  <h2 class="grid-title">Epochen</h2>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Karten: Natural Earth (gemeinfrei). Grenzen und Zahlen sind vereinfacht; frühe Jahreszahlen sind oft unsicher und als „ca.“ gekennzeichnet.
+    Dein Fortschritt wird nur in diesem Browser gespeichert.
   </footer>
 </div>
+<script src="epochen/epochen.js?v=3"></script>
+<script>
+(function () {
+  var E = window.EPOCHEN;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load(id) {
+    try { return JSON.parse(localStorage.getItem(id === 'griechen' ? 'hellas-karte-v1' : 'historien-' + id)) || {}; } catch (e) { return {}; }
+  }
+  // Zeitleiste
+  var A = -2000, B = 500;
+  var box = document.getElementById('tlbox');
+  var x = function (y) { return (y - A) / (B - A) * 100; };
+  var html = '';
+  var small = (box.clientWidth || 800) < 600;
+  (small ? [-2000, -1000, 1, 500] : [-2000, -1500, -1000, -500, 1, 500]).forEach(function (y) {
+    var t = y < 0 ? (-y) + (small ? ' v.' : ' v. Chr.') : (y === 1 ? 'Chr. Geb.' : y + (small ? ' n.' : ' n. Chr.'));
+    html += '<span class="tltick" style="left:' + Math.min(96, Math.max(4, x(y))) + '%">' + t + '</span>';
+  });
+  html += '<div class="tlaxis"></div>';
+  // Reihen so verteilen, dass sich Balken und Beschriftungen nicht überdecken
+  var rows = [];
+  var bw = box.clientWidth || 800;
+  E.forEach(function (ep) {
+    var l = x(ep.start), r = x(ep.end);
+    var w = Math.max(r - l, 0.6);
+    var lab = (ep.title.length + 3) * 7.6 / bw * 100;
+    var inside = w >= lab;
+    var cls = inside ? '' : (r + lab > 99 ? ' outl' : ' out');
+    var a = cls === ' outl' ? l - lab - 1 : l, b = cls === ' out' ? r + lab + 1 : r;
+    var row = 0;
+    while ((rows[row] || []).some(function (iv) { return a < iv[1] + 0.5 && b > iv[0] - 0.5; })) row++;
+    (rows[row] = rows[row] || []).push([a, b]);
+    html += '<a class="tlbar' + cls + '" href="karte.html?e=' + ep.id + '" style="left:' + l + '%;width:' + w + '%;bottom:' + (34 + row * 32) + 'px;background:' + ep.color + '" title="' + esc(ep.title + ', ' + ep.range) + '"><span>' + ep.icon + ' ' + esc(ep.title) + '</span></a>';
+  });
+  box.style.height = (44 + rows.length * 32) + 'px';
+  box.innerHTML = html;
 
-<div class="modal" id="modal" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="sheethead">
-      <h2 id="modalTitle"></h2>
-      <button class="iconbtn" id="modalClose" aria-label="Schließen">✕</button>
-    </div>
-    <div class="sheetbody" id="modalBody"></div>
-  </div>
-</div>
-
-<div class="quizbar" id="quizbar" hidden></div>
-
-<noscript><p style="padding:20px">Bitte JavaScript aktivieren, um die Karte zu benutzen.</p></noscript>
-<script src="map-data.js?v=1"></script>
-<script src="regions-data.js?v=1"></script>
-<script src="history.js?v=1"></script>
-<script src="app.js?v=1"></script>
+  // Kacheln
+  document.getElementById('grid').innerHTML = E.map(function (ep) {
+    var s = load(ep.id), seen = Object.keys(s.seen || {}).length, q = s.quiz || {};
+    var stars = 0, max = ep.phases.length * 3;
+    ep.phases.forEach(function (p) { stars += q[p[0]] || 0; });
+    var pct = ep.events ? Math.min(100, Math.round(100 * seen / ep.events)) : 0;
+    return '<article class="tile">' +
+      '<div class="band" style="background:' + ep.color + '"></div>' +
+      '<div class="body">' +
+      '<div class="head"><div class="icon" style="background:' + ep.color + '22">' + ep.icon + '</div><div><h3>' + esc(ep.title) + '</h3><div class="range">' + esc(ep.range) + '</div></div></div>' +
+      '<p>' + esc(ep.text) + '</p>' +
+      '<div class="chips">' + ep.phases.map(function (p) { return '<a class="chip" href="karte.html?e=' + ep.id + '#abschnitt=' + p[0] + '">' + esc(p[1]) + '</a>'; }).join('') + '</div>' +
+      '<div class="prog"><span>' + seen + (ep.events ? ' / ' + ep.events : '') + ' Ereignisse</span><div class="bar"><div style="width:' + pct + '%"></div></div><span class="stars" title="Quiz-Sterne">★ ' + stars + ' / ' + max + '</span></div>' +
+      '<a class="open" href="karte.html?e=' + ep.id + '" style="background:' + ep.color + '">Karte öffnen <span aria-hidden="true">→</span></a>' +
+      '</div></article>';
+  }).join('');
+})();
+</script>
 </body>
 </html>

@@ -1,23 +1,42 @@
-// Geschichtsdaten: Ionischer Aufstand, Perserkriege, Peloponnesischer Krieg (500–404 v. Chr.)
+// Geschichtsdaten: Aufstieg Persiens, Ionischer Aufstand, Perserkriege, Peloponnesischer Krieg (560–404 v. Chr.)
 // Zeitachse: t = -Jahr v. Chr. + (Monat-1)/12   (z. B. September 480 v. Chr. -> T(480, 9))
 (function () {
   const T = (y, m = 1) => -y + (m - 1) / 12;
 
   // ---------- Konfliktparteien (Farben) ----------
   const FACTIONS = {
-    A:  { color: '#1d5fae', name: 'Athen' },
-    AL: { color: '#7fb2e5', name: 'Verbündete Athens', short: 'Verb. Athens' },
-    S:  { color: '#b52a22', name: 'Sparta' },
-    SL: { color: '#ea9a8c', name: 'Verbündete Spartas', short: 'Verb. Spartas' },
-    H:  { color: '#d9a521', name: 'Hellenenbund' },
-    P:  { color: '#6b3fa0', name: 'Perserreich', short: 'Perser' },
-    PV: { color: '#bba3db', name: 'Unter persischer Herrschaft', short: 'persisch beherrscht' },
+    A:  { color: '#1d5fae', name: 'Athen', bloc: 'ath' },
+    AL: { color: '#7fb2e5', bloc: 'ath', name: 'Verbündete Athens', short: 'Verb. Athens' },
+    S:  { color: '#b52a22', name: 'Sparta', bloc: 'spa' },
+    SL: { color: '#ea9a8c', bloc: 'spa', name: 'Verbündete Spartas', short: 'Verb. Spartas' },
+    H:  { color: '#d9a521', name: 'Hellenenbund', bloc: 'hel' },
+    P:  { color: '#6b3fa0', bloc: 'per', name: 'Perserreich', short: 'Perser' },
+    PV: { color: '#bba3db', bloc: 'per', name: 'Unter persischer Herrschaft', short: 'persisch beherrscht' },
     I:  { color: '#16a085', name: 'Aufständische', short: 'Aufständische', hatch: true },
-    N:  { color: '#cfc4a6', name: 'Neutrale Griechen', short: 'Neutral' }
+    N:  { color: '#cfc4a6', name: 'Neutrale Griechen', short: 'Neutral' },
+    ME: { color: '#7a5c3e', name: 'Meder', short: 'Meder' },
+    LY: { color: '#e59c3a', name: 'Lyder', short: 'Lyder' },
+    BA: { color: '#a3477f', name: 'Babylonier', short: 'Babylonier' },
+    AE: { color: '#4f8f3a', name: 'Ägypten', short: 'Ägypten' },
+    SK: { color: '#9b8f78', name: 'Skythen', short: 'Skythen' }
   };
 
   // ---------- Abschnitte (bestimmen Legende und Zeitstrahl-Farben) ----------
   const PHASES = [
+    { id: 'perserreich', name: 'Aufstieg Persiens', short: 'Persien', from: T(560), to: T(500), color: '#6b3fa0',
+      view: [40, 35.5, 0.62],
+      legend: {
+        P: 'Perserreich der Achaimeniden (Kyros, Kambyses, Dareios)',
+        PV: 'Von Persien unterworfen',
+        ME: 'Reich der Meder (bis 550)',
+        LY: 'Reich der Lyder unter Kroisos (bis 546)',
+        BA: 'Neubabylonisches Reich (bis 539)',
+        AE: 'Ägypten der Pharaonen (bis 525)',
+        SK: 'Skythen (Reitervölker im Norden)',
+        I: 'Widerstand und Aufstände gegen Persien',
+        A: 'Athen', S: 'Sparta', SL: 'Peloponnesischer Bund (Spartas Verbündete)',
+        N: 'Unabhängige Griechen und andere Staaten'
+      } },
     { id: 'ionisch', name: 'Ionischer Aufstand', short: 'Ion. Aufstand', from: T(500), to: T(493, 13), color: '#16a085',
       view: [27.5, 38.6, 2.6],
       legend: {
@@ -30,7 +49,7 @@
         SL: 'Peloponnesischer Bund (Spartas Verbündete)',
         N: 'Andere Griechen (unbeteiligt)'
       } },
-    { id: 'perser', name: 'Perserkriege', short: 'Perserkriege', from: T(492), to: T(478, 7), color: '#d9a521',
+    { id: 'perser', name: 'Perserkriege', short: 'Perserkriege', from: T(492), to: T(478, 7), color: '#d9a521', merge: ['hel', 'ath', 'spa'],
       view: [25.5, 38.6, 2.4],
       legend: {
         P: 'Perserreich',
@@ -144,10 +163,53 @@
   set('rhegion', [[T(500), 'N'], [T(427, 7), 'AL'], [T(415, 7), 'N']]);
   set('grossgriechenland', [[T(500), 'N']]);
 
+  // ---------- Vorgeschichte 560–500 v. Chr.: frühere Einträge vor den Stand von 500 setzen ----------
+  const pre = (ids, list) => ids.split(' ').forEach(id => { R[id] = list.concat(R[id] || []); });
+  pre('lydien phrygien', [[T(560), 'LY'], [T(547, 11), 'P']]);
+  pre('ionien aiolis troas propontis_as', [[T(560), 'LY'], [T(547, 11), 'I'], [T(545), 'PV']]);
+  pre('karien_kueste', [[T(560), 'LY'], [T(545), 'PV']]);
+  pre('karien', [[T(560), 'LY'], [T(545), 'P']]);
+  pre('lykien', [[T(560), 'N'], [T(545), 'P']]);
+  pre('anatolien', [[T(560), 'ME'], [T(550, 6), 'P']]);
+  pre('kilikien', [[T(560), 'N'], [T(539), 'PV']]);
+  pre('levante', [[T(560), 'BA'], [T(539, 10), 'P']]);
+  pre('mesopotamien', [[T(560), 'BA'], [T(539, 10), 'P'], [T(522, 10), 'I'], [T(521, 11), 'P']]);
+  pre('aegypten', [[T(560), 'AE'], [T(525, 5), 'P']]);
+  pre('kypros', [[T(560), 'AE'], [T(526), 'P']]);
+  pre('samos', [[T(560), 'N'], [T(517), 'PV']]);
+  pre('chios lesbos', [[T(560), 'N'], [T(545), 'PV']]);
+  pre('rhodos dodekanes', [[T(560), 'N'], [T(510), 'PV']]);
+  pre('propontis_eu', [[T(560), 'N'], [T(513, 4), 'PV']]);
+  pre('thrakien_kueste', [[T(560), '-'], [T(512), 'PV']]);
+  pre('makedonien', [[T(560), '-'], [T(510), 'PV']]);
+  pre('nordaegaeis', [[T(560), 'N'], [T(511), 'PV']]);
+  // neue Gebiete im Osten und Süden
+  set('medien armenien', [[T(560), 'ME'], [T(550, 6), 'P'], [T(522, 10), 'I'], [T(521, 6), 'P']]);
+  set('hyrkanien', [[T(560), 'ME'], [T(550, 6), 'P'], [T(522, 10), 'I'], [T(521, 4), 'P']]);
+  set('persis', [[T(560), 'P'], [T(522, 10), 'I'], [T(521, 7), 'P']]);
+  set('elam', [[T(560), 'N'], [T(539, 10), 'P'], [T(522, 10), 'I'], [T(521, 2), 'P']]);
+  set('aegypten_ober', [[T(560), 'AE'], [T(525, 5), 'P'], [T(486, 9), 'I'], [T(484, 6), 'P'], [T(460, 3), 'I'], [T(454, 6), 'P'], [T(404, 6), 'I']]);
+  set('kyrene', [[T(560), 'N'], [T(525, 6), 'PV'], [T(480), 'N']]);
+  set('libyen', [[T(560), '-'], [T(525, 6), 'PV'], [T(480), '-']]);
+  set('skythen skythen_nord', [[T(560), 'SK']]);
+  set('wueste_iran nubien ostwueste libysche_wueste arabien_sued kaspi_west', [[T(560), '-']]);
+
   // ---------- Beschriftungen ----------
   // [lon, lat, Text, Art, ab Zoom]   Art: power | people | region | sea | small
   const LABELS = [
     [36.5, 38.2, 'PERSERREICH', 'power', 0],
+    [48.6, 35.4, 'MEDIEN', 'people', 0.6],
+    [52.6, 29.2, 'PERSIS', 'people', 0.6],
+    [48.8, 31.4, 'Elam', 'region', 1],
+    [54.4, 37.2, 'Hyrkanien', 'region', 1.1],
+    [54.2, 41.6, 'Massageten', 'people', 0.7],
+    [44.0, 39.9, 'Armenien', 'region', 1.1],
+    [31.9, 26.4, 'Oberägypten', 'region', 1.1],
+    [31.2, 23.9, 'Kusch (Nubien)', 'region', 0.9],
+    [34.5, 47.4, 'Skythen', 'region', 0.8],
+    [50.6, 27.4, 'Persischer Golf', 'sea', 0.7],
+    [51.0, 41.0, 'Kaspisches Meer', 'sea', 0.6],
+    [37.6, 24.0, 'Rotes Meer', 'sea', 0.8],
     [33.8, 39.6, 'Kappadokien', 'region', 1.6],
     [30.4, 39.2, 'Phrygien', 'region', 1.6],
     [28.6, 38.75, 'Lydien', 'region', 2.2],
@@ -157,7 +219,6 @@
     [36.4, 34.1, 'Phönikien', 'region', 1.6],
     [43.0, 33.5, 'Babylonien', 'region', 1.2],
     [42.6, 36.6, 'Assyrien', 'region', 1.4],
-    [41.0, 39.5, 'Armenien', 'region', 1.2],
     [33.5, 41.2, 'Paphlagonien', 'region', 1.6],
     [30.2, 40.45, 'Bithynien', 'region', 2],
     [31.0, 30.35, 'ÄGYPTEN', 'people', 0.8],
@@ -274,12 +335,37 @@
     ['tyros', 35.2, 33.27, 'Tyros', 3, 'Phönikische Hafenstadt'],
     ['sidon', 35.37, 33.56, 'Sidon', 3, 'Phönikische Hafenstadt'],
     ['babylon', 44.42, 32.54, 'Babylon', 2, 'Eine der Hauptstädte des Perserreichs'],
-    ['larisa', 22.42, 39.64, 'Larisa', 3, '']
+    ['larisa', 22.42, 39.64, 'Larisa', 3, ''],
+    ['susa', 48.25, 32.19, 'Susa', 1, 'Residenz der persischen Großkönige'],
+    ['pasargadai', 53.18, 30.20, 'Pasargadai', 2, 'Hauptstadt des Kyros, hier liegt sein Grab'],
+    ['persepolis', 52.89, 29.93, 'Persepolis', 2, 'Prachtstadt, ab 518 v. Chr. von Dareios erbaut'],
+    ['ekbatana', 48.52, 34.80, 'Ekbatana', 2, 'Hauptstadt der Meder'],
+    ['behistun', 47.44, 34.39, 'Behistun', 3, 'Felsinschrift des Dareios'],
+    ['pteria', 34.84, 39.75, 'Pteria', 3, ''],
+    ['opis', 44.50, 33.36, 'Opis', 3, ''],
+    ['jerusalem', 35.21, 31.78, 'Jerusalem', 3, '538 v. Chr. dürfen die Juden zurückkehren'],
+    ['pelusion', 32.55, 31.04, 'Pelusion', 3, 'Grenzfestung Ägyptens'],
+    ['theben_ae', 32.65, 25.70, 'Theben (Ägypten)', 3, ''],
+    ['siwa', 25.52, 29.20, 'Siwa', 3, 'Oase mit dem Orakel des Ammon'],
+    ['kyrene_s', 21.86, 32.82, 'Kyrene', 2, 'Griechische Stadt in Libyen'],
+    ['barka', 20.90, 32.50, 'Barka', 3, ''],
+    ['chalkedon', 29.03, 40.99, 'Chalkedon', 3, ''],
+    ['donau', 28.30, 45.30, 'Donaubrücke', 3, 'Hier ließ Dareios eine Schiffsbrücke bauen']
   ];
 
   // ---------- Feldzüge und Seewege ----------
   // f = Partei (Farbe), sea = gestrichelt
   const ROUTES = {
+    kyros547: { f: 'P', pts: [[48.52, 34.8], [46.5, 35.6], [44.0, 36.2], [41.0, 37.2], [38.5, 38.5], [36.5, 39.3], [34.84, 39.75], [32.5, 39.5], [30.0, 38.8], [28.04, 38.48]] },
+    kyros539: { f: 'P', pts: [[48.52, 34.8], [46.5, 34.2], [44.5, 33.36], [44.3, 33.0], [44.42, 32.54]] },
+    kambyses525: { f: 'P', pts: [[44.42, 32.54], [41.5, 34.8], [38.5, 35.6], [36.3, 34.2], [35.2, 32.5], [34.45, 31.5], [32.55, 31.04], [31.25, 29.95]] },
+    kambyses524: { f: 'P', pts: [[31.25, 29.85], [31.0, 28.0], [31.6, 26.8], [32.65, 25.7], [32.9, 24.5], [32.6, 23.6]] },
+    siwa524: { f: 'P', pts: [[32.65, 25.7], [30.5, 25.5], [28.5, 27.0], [26.8, 28.3]] },
+    koenigsstrasse: { f: 'P', pts: [[28.04, 38.48], [30.0, 38.8], [32.5, 39.5], [34.84, 39.75], [36.5, 39.0], [38.5, 38.4], [40.5, 37.4], [42.5, 36.8], [44.0, 36.19], [45.5, 35.0], [46.5, 34.0], [47.5, 33.0], [48.25, 32.19]] },
+    skythen513: { f: 'P', pts: [[28.04, 38.48], [29.0, 40.2], [29.03, 40.99], [28.7, 41.3], [27.7, 42.2], [27.8, 43.3], [28.3, 44.4], [28.3, 45.3], [29.8, 46.3], [32.0, 46.8], [35.0, 47.4], [37.5, 47.6], [35.5, 46.7], [32.5, 46.3], [29.8, 45.8], [28.3, 45.3], [27.5, 44.0], [26.8, 42.5], [26.5, 41.2], [26.4, 40.25]] },
+    skythenflotte513: { f: 'PV', sea: true, pts: [[26.95, 37.6], [26.0, 38.8], [26.1, 40.0], [27.5, 40.6], [29.0, 41.1], [29.6, 42.5], [29.4, 44.0], [29.6, 45.0], [28.5, 45.3]] },
+    barka513: { f: 'P', pts: [[31.25, 29.95], [29.92, 31.0], [27.2, 31.3], [25.1, 31.6], [23.6, 32.1], [21.86, 32.82], [20.9, 32.5]] },
+    megabazos512: { f: 'P', pts: [[26.4, 40.25], [26.0, 40.9], [25.0, 40.98], [24.0, 41.0], [23.6, 41.4], [22.8, 41.2]] },
     naxos499: { f: 'PV', sea: true, pts: [[27.28, 37.53], [26.6, 37.35], [25.9, 37.15], [25.5, 37.1]] },
     sardes498: { f: 'A', sea: true, pts: [[23.65, 37.93], [24.2, 37.62], [25.2, 37.75], [26.5, 37.95], [27.25, 37.95], [27.7, 38.25], [28.0, 38.46]] },
     lade494: { f: 'P', sea: true, pts: [[35.0, 36.5], [32.0, 36.0], [29.0, 36.2], [27.8, 36.8], [27.3, 37.4]] },
@@ -312,6 +398,67 @@
   // c: Abschnitt, k: Art (land, see, belagerung, aufstand, vertrag, politik, brand, feldzug, seuche, kultur)
   // z: Zoom (1 = ganze Karte), at: Ort [lon, lat], key: Teil der geführten Tour
   const EVENTS = [
+    // ===== Aufstieg Persiens =====
+    { id: 'kyros550', t: T(550, 6), c: 'perserreich', k: 'land', key: true, title: 'Kyros stürzt die Meder', date: 'um 550 v. Chr.',
+      at: [48.52, 34.8], z: 1.3,
+      text: 'Die Perser leben im Süden des heutigen Iran und müssen dem mächtigen Reich der Meder gehorchen. Ihr König Kyros II. erhebt sich gegen den Mederkönig Astyages, seinen eigenen Großvater. Das Heer der Meder läuft zu Kyros über. Er erobert die Hauptstadt Ekbatana und übernimmt das ganze Mederreich.',
+      sides: [{ f: 'P', who: 'Perser', lead: 'Kyros II.', force: 'unbekannt' }, { f: 'ME', who: 'Meder', lead: 'Astyages', force: 'unbekannt' }],
+      result: 'Das Perserreich der Achaimeniden entsteht.', folge: 'In nur 30 Jahren wird daraus das größte Reich, das die Welt bis dahin gesehen hat.' },
+    { id: 'kroisos547', t: T(547, 11), c: 'perserreich', k: 'feldzug', key: true, title: 'Kroisos verliert sein Reich', date: '547/546 v. Chr.',
+      at: [28.04, 38.48], z: 1.5, route: 'kyros547',
+      text: 'Kroisos, der König der Lyder, ist so reich, dass man noch heute „reich wie Krösus“ sagt. Er fragt das Orakel von Delphi, ob er Persien angreifen soll. Die Antwort: Wenn er den Grenzfluss Halys überschreite, werde er ein großes Reich zerstören. Kroisos greift an, doch nach einer unentschiedenen Schlacht bei Pteria verfolgt ihn Kyros bis Sardes und erobert die Stadt.',
+      sides: [{ f: 'P', who: 'Perser', lead: 'Kyros II.', force: 'unbekannt' }, { f: 'LY', who: 'Lyder', lead: 'Kroisos', force: 'unbekannt' }],
+      result: 'Das große Reich, das Kroisos zerstörte, war sein eigenes.', folge: 'Persien grenzt nun direkt an die griechischen Städte an der Küste.' },
+    { id: 'ionien545', t: T(545), c: 'perserreich', k: 'belagerung', key: true, title: 'Die Perser erobern Ionien', date: '546–545 v. Chr.',
+      at: [27.0, 38.3], z: 3.2,
+      text: 'Die Ionier hatten Kyros ihre Hilfe verweigert. Sie bitten Sparta um Unterstützung, doch Sparta schickt nur einen Boten mit einer Warnung, über die Kyros lacht. Sein Feldherr Harpagos erobert eine griechische Stadt nach der anderen mit hohen Erdwällen. Die Bewohner von Phokaia fliehen lieber übers Meer nach Westen, die von Teos gründen Abdera in Thrakien.',
+      result: 'Ionien, Karien und Lykien werden persisch.', folge: 'Die Ionier müssen nun dem Großkönig Abgaben zahlen. Das ist die Wurzel des späteren Ionischen Aufstands.' },
+    { id: 'babylon539', t: T(539, 10), c: 'perserreich', k: 'politik', key: true, title: 'Kyros erobert Babylon', date: 'Oktober 539 v. Chr.',
+      at: [44.42, 32.54], z: 2.4, route: 'kyros539',
+      text: 'Nach einem Sieg bei Opis zieht Kyros fast kampflos in Babylon ein, die größte Stadt der Welt. Der letzte König Nabonid ist bei seinem Volk unbeliebt. Kyros lässt die Tempel bestehen und gibt verschleppten Völkern die Erlaubnis zur Heimkehr. Auch die Juden dürfen ab 538 nach Jerusalem zurückkehren und ihren Tempel wieder aufbauen.',
+      result: 'Mesopotamien, Syrien und Palästina gehören zum Perserreich.', folge: 'Die Bibel nennt Kyros deshalb einen „Gesalbten“ Gottes.' },
+    { id: 'kyros530', t: T(530, 8), c: 'perserreich', k: 'land', title: 'Kyros fällt gegen die Massageten', date: '530 v. Chr.',
+      at: [54.6, 40.3], z: 1.3,
+      text: 'Kyros zieht gegen die Massageten, ein Reitervolk östlich des Kaspischen Meeres, das von Königin Tomyris geführt wird. Nach Herodot fällt Kyros in der Schlacht. Er wird in Pasargadai begraben; sein schlichtes Grabmal steht noch heute.',
+      result: 'Kyros stirbt. Sein Sohn Kambyses II. wird Großkönig.' },
+    { id: 'kambyses525', t: T(525, 5), c: 'perserreich', k: 'land', key: true, title: 'Kambyses erobert Ägypten', date: '525 v. Chr.',
+      at: [32.55, 31.04], z: 2.4, route: 'kambyses525',
+      text: 'Kambyses zieht mit Heer und Flotte nach Ägypten. Arabische Stämme versorgen sein Heer auf dem Weg durch die Wüste mit Wasser. Bei der Grenzfestung Pelusion besiegt er den Pharao Psammetich III. und erobert Memphis. Daraufhin unterwerfen sich freiwillig auch die Libyer und die griechischen Städte Kyrene und Barka.',
+      sides: [{ f: 'P', who: 'Perser', lead: 'Kambyses II.', force: 'unbekannt' }, { f: 'AE', who: 'Ägypter und griechische Söldner', lead: 'Psammetich III.', force: 'unbekannt' }],
+      result: 'Ägypten wird eine persische Provinz (Satrapie).' },
+    { id: 'kambyses524', t: T(524, 3), c: 'perserreich', k: 'feldzug', title: 'Gescheiterte Feldzüge in der Wüste', date: '524 v. Chr.',
+      at: [30.5, 26.5], z: 1.6, route: ['kambyses524', 'siwa524'],
+      text: 'Kambyses will noch weiter: nach Kusch (Nubien) im Süden und zur Oase Siwa im Westen. Der Zug nach Süden muss wegen Hungers abgebrochen werden. Das Heer, das nach Siwa geschickt wird, verschwindet nach Herodot spurlos in einem Sandsturm.',
+      result: 'Ägypten bleibt die Südgrenze des Reiches.' },
+    { id: 'dareios522', t: T(522, 9), c: 'perserreich', k: 'aufstand', key: true, title: 'Dareios wird Großkönig', date: '522–521 v. Chr.',
+      at: [47.44, 34.39], z: 1.5,
+      text: 'Kambyses stirbt 522 auf dem Rückweg. Ein Mann namens Gaumata, der sich als Bruder des Kambyses ausgibt, übernimmt die Macht. Dareios und sechs andere persische Adlige töten ihn. Dareios wird König, doch fast überall erheben sich die Völker: in Babylon, Medien, Elam, Armenien, Parthien und sogar in Persis. In einem Jahr gewinnt Dareios 19 Schlachten. Seinen Sieg lässt er in einer riesigen Felsinschrift bei Behistun verkünden.',
+      result: 'Dareios I. sichert sich das Reich.', folge: 'Die dreisprachige Inschrift von Behistun half Forschern im 19. Jahrhundert, die Keilschrift zu entziffern.' },
+    { id: 'samos522', t: T(522, 6), c: 'perserreich', k: 'politik', title: 'Polykrates von Samos', date: '522 und 517 v. Chr.',
+      at: [26.95, 37.69], z: 4.5,
+      text: 'Polykrates, der Tyrann von Samos, beherrscht mit 100 Kriegsschiffen die Ägäis. Er hat so viel Glück, dass er, so erzählt Herodot, einen kostbaren Ring ins Meer wirft. Doch ein Fisch bringt ihn zurück. 522 lockt ihn der persische Satrap von Sardes in eine Falle und lässt ihn töten. Um 517 erobern die Perser Samos.',
+      result: 'Die Perser kommen in der Ägäis voran.' },
+    { id: 'reich518', t: T(518), c: 'perserreich', k: 'reform', key: true, title: 'Dareios ordnet das Weltreich', date: 'ab 518 v. Chr.',
+      at: [44.0, 36.2], z: 0.9, route: 'koenigsstrasse',
+      text: 'Dareios teilt das Reich in etwa 20 Provinzen (Satrapien) mit Statthaltern (Satrapen), die feste Abgaben zahlen. Die Königsstraße verbindet Sardes mit Susa: etwa 2500 Kilometer mit 111 Stationen. Reitende Boten schaffen die Strecke in rund einer Woche. Dareios lässt Goldmünzen prägen, die Dareiken, einen Kanal vom Nil zum Roten Meer graben und beginnt den Bau von Persepolis.',
+      result: 'Das Perserreich wird zu einem gut verwalteten Staat.', folge: 'Viele dieser Ideen übernahmen später Alexander der Große und die Römer.' },
+    { id: 'skythen513', t: T(513, 4), c: 'perserreich', k: 'feldzug', key: true, title: 'Dareios zieht gegen die Skythen', date: 'um 513 v. Chr.',
+      at: [32.0, 46.8], z: 1.5, route: ['skythen513', 'skythenflotte513'],
+      text: 'Mit einem großen Heer überquert Dareios den Bosporus auf einer Brücke aus Schiffen. Die ionische Flotte baut eine zweite Brücke über die Donau und bewacht sie. Die Skythen, ein Reitervolk, weichen immer weiter zurück, verbrennen das Gras und vergiften die Brunnen. Sie schicken Dareios rätselhafte Geschenke: einen Vogel, eine Maus, einen Frosch und fünf Pfeile. Die Perser finden keinen Gegner und kehren um.',
+      sides: [{ f: 'P', who: 'Perser und Untertanen', lead: 'Dareios I.', force: 'Herodot: 700 000 (stark übertrieben)' }, { f: 'SK', who: 'Skythen', lead: 'Idanthyrsos', force: 'unbekannt' }],
+      result: 'Der Feldzug bringt keinen Sieg, aber Thrakien wird persisch.', folge: 'An der Donaubrücke schlug der Athener Miltiades vor, die Brücke abzubrechen. Histiaios von Milet verhinderte das. Beide Namen begegnen uns später wieder.' },
+    { id: 'barka513', t: T(513, 9), c: 'perserreich', k: 'belagerung', title: 'Strafzug gegen Barka', date: 'um 513 v. Chr.',
+      at: [20.9, 32.5], z: 3, route: 'barka513',
+      text: 'In Kyrene und Barka wird König Arkesilaos III., ein Freund der Perser, ermordet. Seine Mutter Pheretime bittet den persischen Statthalter in Ägypten um Hilfe. Ein Heer belagert Barka neun Monate lang und erobert es mit einer List. Viele Bewohner werden bis nach Baktrien verschleppt.',
+      result: 'Die Griechen in Libyen bleiben unter persischer Herrschaft.' },
+    { id: 'thrakien512', t: T(512), c: 'perserreich', k: 'feldzug', title: 'Thrakien und Makedonien werden persisch', date: '512–510 v. Chr.',
+      at: [24.5, 41.0], z: 2.6, route: 'megabazos512',
+      text: 'Der Feldherr Megabazos bleibt mit einem Heer in Europa und unterwirft die Thraker an der Küste. Ein anderer Feldherr, Otanes, erobert Byzantion und die Inseln Lemnos und Imbros. Auch König Amyntas von Makedonien gibt „Erde und Wasser“ als Zeichen der Unterwerfung.',
+      result: 'Persien steht an der Grenze zu Griechenland.' },
+    { id: 'athen508', t: T(508), c: 'perserreich', k: 'reform', key: true, title: 'Athen wird eine Demokratie', date: '510–507 v. Chr.',
+      at: [23.727, 37.972], z: 4,
+      text: 'In Athen wird 510 der Tyrann Hippias vertrieben. Er flieht zu den Persern. 508/507 gibt Kleisthenes allen männlichen Bürgern das gleiche Stimmrecht in der Volksversammlung: Die Demokratie entsteht. Aus Angst vor Sparta schicken die Athener 507 Gesandte nach Sardes und geben dem Großkönig Erde und Wasser, doch zu Hause will davon bald niemand mehr etwas wissen.',
+      result: 'Athen ist frei und selbstbewusst.', folge: 'Der vertriebene Hippias begleitet die Perser 490 nach Marathon.' },
     // ===== Ionischer Aufstand =====
     { id: 'naxos499', t: T(499, 5), c: 'ionisch', k: 'belagerung', key: true, title: 'Angriff auf Naxos scheitert', date: '499 v. Chr.',
       at: [25.4, 37.08], z: 4, route: 'naxos499',
@@ -627,6 +774,25 @@
   // ---------- Herrscher und Anführer ----------
   // [Gruppe, Name, von (Jahr v. Chr.), bis (Jahr v. Chr.), Partei, Zusatz]
   const RULERS = [
+    ['Perserreich', 'Kyros II. der Große', 559, 530, 'P', 'Großkönig, Gründer des Reiches'],
+    ['Perserreich', 'Harpagos', 550, 540, 'P', 'Feldherr des Kyros'],
+    ['Perserreich', 'Kambyses II.', 530, 522, 'P', 'Großkönig'],
+    ['Perserreich', 'Gaumata', 522, 522, 'P', 'gab sich als Bruder des Kambyses aus'],
+    ['Perserreich', 'Oroites', 530, 522, 'P', 'Satrap in Sardes'],
+    ['Perserreich', 'Megabazos', 513, 511, 'P', 'Feldherr in Thrakien'],
+    ['Andere Reiche', 'Astyages', 585, 550, 'ME', 'König der Meder'],
+    ['Andere Reiche', 'Kroisos', 560, 546, 'LY', 'König der Lyder'],
+    ['Andere Reiche', 'Nabonid', 556, 539, 'BA', 'König von Babylon'],
+    ['Andere Reiche', 'Amasis', 570, 526, 'AE', 'Pharao'],
+    ['Andere Reiche', 'Psammetich III.', 526, 525, 'AE', 'letzter Pharao vor den Persern'],
+    ['Andere Reiche', 'Polykrates', 538, 522, 'N', 'Tyrann von Samos'],
+    ['Andere Reiche', 'Arkesilaos III.', 530, 515, 'N', 'König von Kyrene'],
+    ['Andere Reiche', 'Idanthyrsos', 513, 513, 'SK', 'König der Skythen'],
+    ['Athen', 'Peisistratos', 561, 527, 'A', 'Tyrann'],
+    ['Athen', 'Hippias', 527, 510, 'A', 'Tyrann, flieht zu den Persern'],
+    ['Athen', 'Kleisthenes', 508, 500, 'A', 'Begründer der Demokratie'],
+    ['Athen', 'Miltiades', 516, 494, 'A', 'Herrscher auf der Chersones'],
+    ['Sparta', 'Anaxandridas II.', 560, 520, 'S', 'König'],
     ['Perserreich', 'Dareios I.', 522, 486, 'P', 'Großkönig'],
     ['Perserreich', 'Xerxes I.', 486, 465, 'P', 'Großkönig'],
     ['Perserreich', 'Artaxerxes I.', 465, 424, 'P', 'Großkönig'],
@@ -684,6 +850,13 @@
 
   // ---------- Überblick zu den Konflikten ----------
   const OVERVIEW = {
+    perserreich: {
+      title: 'Aufstieg Persiens (560–500 v. Chr.)',
+      ursachen: ['Um 560 v. Chr. teilen sich vier Großreiche den Orient: Meder, Lyder, Babylonier und Ägypter.', 'Die Perser unter Kyros sind tapfere Reiter und Bogenschützen und nutzen die Schwäche ihrer Nachbarn.'],
+      verlauf: ['550: Kyros besiegt die Meder.', '547/546: Kyros erobert Lydien (Kroisos), 545 Ionien.', '539: Babylon fällt.', '525: Kambyses erobert Ägypten, Kyrene unterwirft sich.', '522–521: Dareios wird König und schlägt die Aufstände nieder.', '513: Feldzug gegen die Skythen, danach werden Thrakien und Makedonien persisch.'],
+      folgen: ['Das Perserreich reicht von Ägypten und Thrakien bis nach Indien.', 'Die Griechen in Ionien leben unter persischer Herrschaft.', 'Persien und das freie Griechenland sind jetzt direkte Nachbarn.'],
+      merksatz: 'Kyros, Kambyses, Dareios: In drei Herrschern wird Persien zum Weltreich.'
+    },
     ionisch: {
       title: 'Ionischer Aufstand (499–494 v. Chr.)',
       ursachen: ['Die Griechen in Ionien (Westküste Kleinasiens) stehen seit 546 v. Chr. unter persischer Herrschaft.', 'Sie müssen Abgaben zahlen und werden von Tyrannen regiert, die für Persien arbeiten.', 'Aristagoras von Milet scheitert vor Naxos und fürchtet die Strafe des Großkönigs.'],
@@ -717,6 +890,12 @@
   // ---------- Quiz ----------
   // type: mc (Auswahl), when (Jahr), where (Ort auf der Karte antippen)
   const QUIZ = [
+    { c: 'perserreich', type: 'mc', q: 'Welcher König gründete das Perserreich?', a: ['Kyros II.', 'Xerxes I.', 'Kroisos', 'Leonidas'], ok: 0, ev: 'kyros550', why: 'Kyros stürzte um 550 v. Chr. die Meder und eroberte danach Lydien und Babylon.' },
+    { c: 'perserreich', type: 'mc', q: 'Welches Reich zerstörte Kroisos, als er den Halys überschritt?', a: ['Sein eigenes', 'Das Perserreich', 'Babylon', 'Ägypten'], ok: 0, ev: 'kroisos547', why: 'Das Orakel hatte ein „großes Reich“ angekündigt, aber nicht gesagt, welches.' },
+    { c: 'perserreich', type: 'where', q: 'Tippe auf Babylon, das Kyros 539 v. Chr. eroberte.', a: ['babylon', 'susa', 'sardes', 'memphis'], ok: 0, ev: 'babylon539', why: 'Babylon lag am Euphrat im heutigen Irak.' },
+    { c: 'perserreich', type: 'mc', q: 'Welches Land eroberte Kambyses 525 v. Chr.?', a: ['Ägypten', 'Griechenland', 'Indien', 'Skythien'], ok: 0, ev: 'kambyses525', why: 'Bei Pelusion besiegte Kambyses den Pharao Psammetich III.' },
+    { c: 'perserreich', type: 'mc', q: 'Was verband die Königsstraße des Dareios?', a: ['Sardes und Susa', 'Athen und Sparta', 'Babylon und Memphis', 'Byzantion und Rom'], ok: 0, ev: 'reich518', why: 'Die rund 2500 km lange Straße hatte 111 Stationen für Boten.' },
+    { c: 'perserreich', type: 'mc', q: 'Warum fand Dareios bei den Skythen keinen Gegner für eine Schlacht?', a: ['Die Skythen wichen zurück und verbrannten das Land.', 'Die Skythen ergaben sich sofort.', 'Ein Sturm vernichtete sein Heer.', 'Die Donau war zugefroren.'], ok: 0, ev: 'skythen513', why: 'Die Reiterkrieger zogen sich immer weiter in die Steppe zurück.' },
     { c: 'ionisch', type: 'mc', q: 'Welche Stadt war der Mittelpunkt des Ionischen Aufstands?', a: ['Milet', 'Sparta', 'Athen', 'Korinth'], ok: 0, ev: 'aufstand499', why: 'Aristagoras, der Tyrann von Milet, rief 499 v. Chr. zum Aufstand auf.' },
     { c: 'ionisch', type: 'mc', q: 'Welche griechischen Städte halfen den Ioniern mit Schiffen?', a: ['Athen und Eretria', 'Sparta und Korinth', 'Theben und Argos', 'Niemand'], ok: 0, ev: 'hilfe498', why: 'Athen schickte 20 und Eretria 5 Schiffe. Sparta lehnte ab.' },
     { c: 'ionisch', type: 'where', q: 'Wo liegt Sardes, die Stadt, die 498 v. Chr. verbrannt wurde?', a: ['sardes', 'milet', 'byzantion', 'naxos'], ok: 0, ev: 'sardes498', why: 'Sardes liegt im Landesinneren Kleinasiens und war Sitz des persischen Satrapen.' },
@@ -744,5 +923,10 @@
     { c: 'pelop', type: 'where', q: 'Tippe auf Aigospotamoi am Hellespont.', a: ['aigospotamoi', 'byzantion', 'kyzikos', 'mytilene'], ok: 0, ev: 'aigospotamoi405', why: 'Aigospotamoi liegt auf der europäischen Seite des Hellesponts, gegenüber von Lampsakos.' }
   ];
 
-  window.HISTORY = { T, FACTIONS, PHASES, REGION_TIMELINE: R, LABELS, PLACES, ROUTES, EVENTS, RULERS, RULER_NOTES, OVERVIEW, QUIZ, START: T(500), END: T(404, 13) };
+  const RULER_GROUPS = [['Perserreich', 'P'], ['Andere Reiche', 'N'], ['Ionier', 'I'], ['Sparta', 'S'], ['Athen', 'A'], ['Makedonien', '-'], ['Syrakus', 'N'], ['Ägypten', 'I']];
+  window.HISTORY = {
+    ID: 'griechen', STORAGE_KEY: 'hellas-karte-v1', TITLE: 'Hellas im Krieg', ICON: '🏛️',
+    SUBTITLE: '560–404 v. Chr. · Aufstieg Persiens, Perserkriege, Athen gegen Sparta', ALL_LABEL: '560–404',
+    VIEW: [37, 37, 0.72], VIEW_MOBILE: [30, 38], YEARS: 'bc', HOLD: 1.5, MAXZOOM: 20, KINDS: { reform: ['⚖️', 'Reform und Verwaltung'] }, ZREF: { w: 1132.6, h: 660 }, RULER_GROUPS,
+    T, FACTIONS, PHASES, REGION_TIMELINE: R, LABELS, PLACES, ROUTES, EVENTS, RULERS, RULER_NOTES, OVERVIEW, QUIZ, START: T(560), END: T(404, 13) };
 })();
