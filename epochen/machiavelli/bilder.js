@@ -30,7 +30,7 @@ window.BILDER = {
  "folter1513": [["de", "Leo X.", "Portrait_of_Pope_Leo_X_and_his_cousins,_cardinals_Giulio_de'_Medici_and_Luigi_de'_Rossi_(by_Raphael).jpg", "Papst Leo X. (Raffael)"], ["de", "Bargello", "Il_Bargello.jpg"]],
  "principe1513": [["de", "Der Fürst", "Nicolo_Machiavelli,_Il_Principe,_1550,_title_page.jpg", "„Il Principe“, Ausgabe von 1550"]],
  "marignano1515": [["de", "Schlacht bei Marignano", "Marignano.jpg"], ["de", "Franz I. (Frankreich)", "FrancisIFrance.jpg"]],
- "discorsi1517": [["en", "Discourses on Livy", "Discorsi_di_Nicolò_Machiavelli,_firentino,_sopra_la_prima_deca_di_Tito_Livio.jpg", "Die „Discorsi“"], ["de", "Mandragola", "Mandragola.jpg"]],
+ "discorsi1517": [["de", "Mandragola", "Mandragola.jpg"]],
  "kriegskunst1521": [["en", "The Art of War (Machiavelli book)", "Art_of_War-1573.jpg", "„Die Kunst des Krieges“"]],
  "pavia1525": [["en", "Battle of Pavia", "The_Battle_of_Pavia,_1525_(by_Rupert_Heller)_-_Nationalmuseum,_Stockholm.jpg", "Schlacht bei Pavia"], ["en", "Charles V, Holy Roman Emperor", "Portrait_of_Charles_V,_Holy_Roman_Emperor,_seated_(1500–1558),_formerly_attributed_to_Titian_(Alte_Pinakothek,_Munich).jpg", "Kaiser Karl V."]],
  "sacco1527": [["de", "Sacco di Roma", "Bestorming_van_Rome,_1527_Overwinningen_van_Karel_V_(serietitel)_Divi_Caroli._V._imp._opt._max._victoriae,_ex_multis_praecipuae_(serietitel),_RP-P-1936-143.jpg"], ["en", "Pope Clement VII", "El_papa_Clemente_VII,_por_Sebastiano_del_Piombo.jpg", "Papst Clemens VII."]],
